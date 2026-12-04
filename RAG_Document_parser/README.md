@@ -226,6 +226,10 @@ Uploads support PDF, DOCX, UTF-8 TXT, and UTF-8 Markdown. The API checks the ext
 
 New IDs are the lowercase SHA-256 of the original bytes. Identical content returns the existing document with `duplicate: true` and `chunks_created: 0`, regardless of its uploaded filename. A filename already in use by different bytes returns `409` with the existing `detail.document_id`. Send `POST /upload?replace=true` to remove the old file and chunks before storing the replacement. The replacement has a new ID.
 
+Use `POST /upload?background=true` for `202 Accepted` with a `job_id` and `Location` header. The frontend uses this option. Plain `POST /upload` returns the completed result for existing clients. A known duplicate still returns `200`, and a known filename conflict still returns `409`.
+
+Poll `GET /jobs/{id}` for `status` and `progress` from 0 to 100. Stages are `queued`, `extracting`, `chunking`, `embedding`, and `storing`. A `completed` job includes the upload `result`. A `failed` job includes `error` and `error_status`. Jobs are process-local and expire after an hour by default. Set `RAG_JOB_TTL_SECONDS` or `RAG_MAX_UPLOAD_JOBS` to adjust retention or the default limit of eight active jobs.
+
 ### `GET /documents` — List Ingested Documents
 
 ```bash
@@ -280,6 +284,20 @@ The request can include `history`, an array of up to 20 prior messages in chrono
 | `RAG_RERANK_MEDIUM_MIN` / `RAG_RERANK_HIGH_MIN` | `-2.0` / `3.0` | Minimum cross-encoder score for each confidence level. Tune when changing models. |
 
 Confidence is a UI hint only. It does not change the answer prompt, block generation, or trigger abstention. The answer prompt asks the model to abstain when the source passages lack direct evidence.
+
+### Streaming and rate limits
+
+`POST /query/stream` accepts the regular query body and returns `text/event-stream`. Each `token` event contains a JSON `text` fragment. The `final` event contains the same answer, citations, and confidence as a standard query. A mid-stream failure ends with an `error` event. The synchronous endpoint remains available.
+
+Both query routes share a per-client limit of 30 requests in 60 seconds by default. Set `RAG_QUERY_RATE_LIMIT` and `RAG_QUERY_RATE_WINDOW_SECONDS` to change it. A limit of zero disables it. A throttled request receives `429` and `Retry-After`. Limits are process-local and use the client address resolved by the server.
+
+### Provider reliability and health
+
+Transient provider failures get exponential-backoff retries. Set `LLM_MAX_RETRIES` to change the default of two additional attempts and `LLM_FALLBACK_PROVIDER` to enable a second provider with a configured key. Streaming can retry or fall back until the first token has been sent. The process-local response cache defaults to 64 entries and a 300-second lifetime, configurable with `LLM_CACHE_SIZE` and `LLM_CACHE_TTL_SECONDS`. Set either to zero to disable it. Responses are cached only after successful generation.
+
+`LLM_GEMINI_MODEL`, `LLM_OPENAI_MODEL`, and `LLM_ANTHROPIC_MODEL` override the provider model. The Anthropic default now uses `claude-haiku-4-5-20251001` because Claude Haiku 3.5 was retired. [Anthropic model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations)
+
+`GET /health` checks Chroma availability without contacting an LLM. Both query routes log JSON with route, status, and latency through the end of the response. The logs omit prompts, document content, and provider keys.
 
 ---
 

@@ -36,7 +36,7 @@ export default function UploadForm({ onUploadSuccess }) {
       const formData = new FormData();
       formData.append("file", file);
 
-      const suffix = replace ? "?replace=true" : "";
+      const suffix = replace ? "?background=true&replace=true" : "?background=true";
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/upload${suffix}`, {
         method: "POST",
         body: formData,
@@ -51,7 +51,30 @@ export default function UploadForm({ onUploadSuccess }) {
         throw new Error(err.detail || `Upload failed (HTTP ${res.status})`);
       }
 
-      const data = await res.json();
+      let data = await res.json();
+      if (data.job_id) {
+        const jobId = data.job_id;
+        const deadline = Date.now() + 10 * 60 * 1000;
+        while (Date.now() < deadline) {
+          await new Promise((resolve) => setTimeout(resolve, 750));
+          const checked = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/jobs/${jobId}`);
+          if (!checked.ok) throw new Error(`Unable to check upload job ${jobId}.`);
+          const job = await checked.json();
+          if (job.status === "completed") {
+            data = job.result;
+            break;
+          }
+          if (job.status === "failed") {
+            if (job.error_status === 409) {
+              setStatus({ type: "error", message: job.error.message, canReplace: true });
+              return;
+            }
+            throw new Error(job.error?.message || job.error || "Document ingestion failed.");
+          }
+          setStatus({ type: "loading", message: `${job.status} (${job.progress}%)` });
+        }
+        if (data.job_id) throw new Error(`Upload job ${jobId} is still running. Check the document list later.`);
+      }
       setStatus({
         type: "success",
         message: data.duplicate ? data.message : `✓ ${data.message} "${data.filename}" (${data.chunks_created} chunks)`,

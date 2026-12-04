@@ -1,6 +1,7 @@
 import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.api.query_runtime import QueryLogMiddleware
 from app.api.routes import router
 
 app = FastAPI(
@@ -20,9 +21,11 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Location", "Retry-After"],
 )
 
 app.include_router(router)
+app.add_middleware(QueryLogMiddleware)
 
 @app.get("/")
 def root():

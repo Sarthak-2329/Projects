@@ -8,6 +8,7 @@ from pathlib import Path
 
 import httpx
 
+from app.services.llm import retry_after_seconds
 from eval.run_eval import DIRECTORY, MODES, TOP_K, benchmark_corpus, normalize
 
 
@@ -27,7 +28,7 @@ def request_answer(call, interval, retries):
             if exc.response.status_code != 429 or attempt == retries:
                 raise
             retry_after = exc.response.headers.get("Retry-After", "")
-            wait = float(retry_after) if retry_after.isdecimal() else 15 * 2**attempt
+            wait = retry_after_seconds(retry_after) or 15 * 2**attempt
             time.sleep(wait)
 
 

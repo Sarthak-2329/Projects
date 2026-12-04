@@ -1,19 +1,21 @@
+import json
+from typing import Literal
 from urllib.parse import quote
 
-from fastapi import APIRouter, UploadFile, File, HTTPException, Response
+from fastapi import APIRouter, BackgroundTasks, File, HTTPException, Request, Response, UploadFile
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
-from typing import List, Literal, Optional
+
+from app.api.query_runtime import QueryRateLimiter, logger
 from app.services import ingestion
 from app.services.extraction import DocumentError, max_upload_bytes
-from app.services.query import run_query
+from app.services.ingestion_jobs import jobs
+from app.services.query import run_query, stream_query
 
 router = APIRouter()
+query_limiter = QueryRateLimiter()
 
-
-# ---------------------------------------------------------------------------
-# Pydantic models for the /query endpoint
-# ---------------------------------------------------------------------------
 
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant"]
@@ -22,7 +24,7 @@ class ChatMessage(BaseModel):
 
 class QueryRequest(BaseModel):
     question: str
-    document_id: Optional[str] = None
+    document_id: str | None = None
     history: list[ChatMessage] = Field(default_factory=list, max_length=20)
 
 
@@ -36,13 +38,9 @@ class Citation(BaseModel):
 
 class QueryResponse(BaseModel):
     answer: str
-    citations: List[Citation]
+    citations: list[Citation]
     confidence: Literal["low", "medium", "high"]
 
-
-# ---------------------------------------------------------------------------
-# Endpoints
-# ---------------------------------------------------------------------------
 
 async def read_upload(file):
     limit = max_upload_bytes()
@@ -54,24 +52,45 @@ async def read_upload(file):
     return data
 
 
-@router.post("/upload")
-async def upload_document(file: UploadFile = File(...), replace: bool = False):
+@router.post("/upload", responses={202: {"description": "Ingestion job accepted"}})
+async def upload_document(tasks: BackgroundTasks, file: UploadFile = File(...), replace: bool = False, background: bool = False):
     file_bytes = await read_upload(file)
     try:
+        if background:
+            _, duplicate = await run_in_threadpool(ingestion.inspect_upload, file_bytes, file.filename, replace)
+            if duplicate:
+                return duplicate
+            job_id = jobs.reserve()
+            tasks.add_task(jobs.run, job_id, file_bytes, file.filename, file.content_type, replace)
+            return JSONResponse(
+                {"job_id": job_id, "status": "queued", "progress": 0}, status_code=202,
+                headers={"Location": f"/jobs/{job_id}"},
+            )
         return await run_in_threadpool(ingestion.ingest_document, file_bytes, file.filename, file.content_type, replace)
     except DocumentError as exc:
         raise HTTPException(status_code=exc.status, detail=exc.detail) from exc
 
+
+@router.get("/jobs/{job_id}")
+def get_job(job_id: str):
+    try:
+        return jobs.get(job_id)
+    except DocumentError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.detail) from exc
+
+
+@router.get("/health")
+def health():
+    try:
+        ingestion.vector_store.collection.count()
+    except Exception:
+        return JSONResponse({"status": "unavailable", "chroma": "unavailable"}, status_code=503)
+    return {"status": "ok", "chroma": "ok"}
+
+
 @router.get("/documents")
 def list_documents():
-    """
-    Endpoint to list all ingested documents and their corresponding chunk counts.
-    """
-    try:
-        documents = ingestion.list_documents()
-        return {"documents": documents}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    return {"documents": ingestion.list_documents()}
 
 
 @router.delete("/documents/{document_id}", status_code=204)
@@ -94,25 +113,43 @@ def get_document_file(document_id: str):
         "X-Content-Type-Options": "nosniff",
     })
 
-@router.post("/query", response_model=QueryResponse)
-def query_document(request: QueryRequest):
-    """
-    Endpoint to ask a question against the ingested documents.
 
-    Accepts a question (and optionally a document_id to scope the search),
-    retrieves the most relevant chunks, generates a grounded answer using
-    an LLM, and returns the answer with citations mapped back to source chunks.
-    """
-    if not request.question.strip():
+def query_arguments(payload, request):
+    if not payload.question.strip():
         raise HTTPException(status_code=400, detail="Question cannot be empty.")
+    query_limiter.consume(request.client.host if request.client else "unknown")
+    return {
+        "question": payload.question, "document_id": payload.document_id,
+        "history": [message.model_dump() for message in payload.history],
+    }
 
+
+@router.post("/query", response_model=QueryResponse)
+def query_document(payload: QueryRequest, request: Request):
+    arguments = query_arguments(payload, request)
     try:
-        result = run_query(
-            question=request.question,
-            document_id=request.document_id,
-            history=[message.model_dump() for message in request.history],
-        )
-        return result
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        return run_query(**arguments)
+    except Exception as exc:
+        logger.error(json.dumps({"event": "query_failed", "path": "/query", "error": type(exc).__name__}))
+        raise HTTPException(status_code=500, detail="Unable to answer the question.") from exc
 
+
+def _event(event, data):
+    return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
+
+
+@router.post("/query/stream", response_class=StreamingResponse)
+def query_document_stream(payload: QueryRequest, request: Request):
+    arguments = query_arguments(payload, request)
+
+    def events():
+        try:
+            for name, data in stream_query(**arguments):
+                yield _event(name, data)
+        except Exception as exc:
+            logger.error(json.dumps({"event": "query_failed", "path": "/query/stream", "error": type(exc).__name__}))
+            yield _event("error", {"detail": "Unable to complete the answer."})
+
+    return StreamingResponse(events(), media_type="text/event-stream", headers={
+        "Cache-Control": "no-cache", "X-Accel-Buffering": "no",
+    })

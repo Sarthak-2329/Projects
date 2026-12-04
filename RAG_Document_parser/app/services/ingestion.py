@@ -73,7 +73,7 @@ def _remove_existing(document, backup):
         raise
 
 
-def ingest_document(file_bytes, filename, content_type=None, replace=False, progress=None):
+def inspect_upload(file_bytes, filename, replace):
     if not filename or filename in {".", ".."} or any(c in filename for c in "/\\") or any(ord(c) < 32 for c in filename):
         raise DocumentError(400, "Upload a file with a valid filename.")
     if len(file_bytes) > max_upload_bytes():
@@ -81,6 +81,11 @@ def ingest_document(file_bytes, filename, content_type=None, replace=False, prog
     document_id = hashlib.sha256(file_bytes).hexdigest()
     with document_lock:
         duplicate, _ = _check_upload(document_id, filename, replace)
+    return document_id, duplicate
+
+
+def ingest_document(file_bytes, filename, content_type=None, replace=False, progress=None):
+    document_id, duplicate = inspect_upload(file_bytes, filename, replace)
     if duplicate:
         return duplicate
 

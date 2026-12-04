@@ -1,151 +1,201 @@
-"""
-Provider-agnostic LLM wrapper.
+"""Provider-independent generation, streaming, retries, and response caching."""
 
-The entire point of this module is isolation: the rest of the codebase calls
-generate_answer(prompt) and never cares whether the answer came from Gemini,
-OpenAI, or Anthropic. Swapping providers means changing one env var, not
-touching any calling code.
-
-Configuration:
-  Set ONE of these environment variables with a valid API key:
-    - GEMINI_API_KEY   → uses Google Gemini (gemini-3.1-flash-lite)
-    - OPENAI_API_KEY   → uses OpenAI (gpt-4o-mini)
-    - ANTHROPIC_API_KEY → uses Anthropic Claude (claude-3-5-haiku-20241022)
-
-  Priority order: Gemini > OpenAI > Anthropic (first key found wins).
-  Override with LLM_PROVIDER=gemini|openai|anthropic to force a specific one.
-"""
-
+import hashlib
+import json
 import os
 import time
+from collections import OrderedDict
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+from threading import Lock
+
 import httpx
-from typing import Optional, Callable
-
-# ---------------------------------------------------------------------------
-# Override hook for testing.
-#
-# When set, generate_answer() calls this function instead of hitting any
-# external API.  Tests inject a deterministic lambda here so they can run
-# offline and still exercise prompt construction + citation parsing.
-# ---------------------------------------------------------------------------
-_override_fn: Optional[Callable[[str], str]] = None
 
 
-def set_generate_override(fn: Optional[Callable[[str], str]]) -> None:
-    """
-    Inject a custom callable that replaces the real LLM call.
-    Pass None to restore normal API behavior.
-    """
+PROVIDERS = {
+    "gemini": "gemini-3.1-flash-lite",
+    "openai": "gpt-4o-mini",
+    "anthropic": "claude-haiku-4-5-20251001",
+}
+_override_fn = None
+_cache = OrderedDict()
+_cache_lock = Lock()
+
+
+class ProviderResponseError(RuntimeError):
+    pass
+
+
+def set_generate_override(fn):
+    """Use a deterministic callable in tests without contacting a provider."""
     global _override_fn
     _override_fn = fn
 
 
-# ---------------------------------------------------------------------------
-# Provider implementations
-# ---------------------------------------------------------------------------
-
-def _call_gemini(prompt: str, api_key: str) -> str:
-    """Call Google Gemini REST API with retry on rate limits or service spikes."""
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key={api_key}"
-    payload = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 1024}
-    }
-    max_retries = 4
-    for attempt in range(max_retries):
-        try:
-            response = httpx.post(url, json=payload, timeout=60.0)
-            response.raise_for_status()
-            data = response.json()
-            # Navigate Gemini's nested response structure.
-            return data["candidates"][0]["content"]["parts"][0]["text"]
-        except httpx.HTTPStatusError as e:
-            if e.response.status_code in (429, 503) and attempt < max_retries - 1:
-                # 429 quota resets after ~10-15s
-                time.sleep(8 * (attempt + 1))
-                continue
-            raise
-
-
-def _call_openai(prompt: str, api_key: str) -> str:
-    """Call OpenAI Chat Completions API."""
-    url = "https://api.openai.com/v1/chat/completions"
-    headers = {"Authorization": f"Bearer {api_key}"}
-    payload = {
-        "model": "gpt-4o-mini",
-        "messages": [{"role": "user", "content": prompt}],
-        "temperature": 0.2,
-        "max_tokens": 1024
-    }
-    response = httpx.post(url, json=payload, headers=headers, timeout=60.0)
-    response.raise_for_status()
-    data = response.json()
-    return data["choices"][0]["message"]["content"]
-
-
-def _call_anthropic(prompt: str, api_key: str) -> str:
-    """Call Anthropic Messages API."""
-    url = "https://api.anthropic.com/v1/messages"
-    headers = {
-        "x-api-key": api_key,
-        "anthropic-version": "2023-06-01",
-        "content-type": "application/json"
-    }
-    payload = {
-        "model": "claude-3-5-haiku-20241022",
-        "max_tokens": 1024,
-        "messages": [{"role": "user", "content": prompt}]
-    }
-    response = httpx.post(url, json=payload, headers=headers, timeout=60.0)
-    response.raise_for_status()
-    data = response.json()
-    return data["content"][0]["text"]
-
-
-# ---------------------------------------------------------------------------
-# Public API — the ONE function the rest of the app calls.
-# ---------------------------------------------------------------------------
-
-def generate_answer(prompt: str) -> str:
-    """
-    Send a prompt to an LLM and return the raw text response.
-
-    If a test override has been injected via set_generate_override(), that
-    callable is used instead of any external API.
-
-    Otherwise, the first available API key (Gemini → OpenAI → Anthropic)
-    determines the provider.  Set LLM_PROVIDER to force a specific one.
-
-    Raises:
-        RuntimeError: If no API key is configured and no override is set.
-    """
-    # If a test override is active, skip all API logic.
-    if _override_fn is not None:
-        return _override_fn(prompt)
-
-    # Determine which provider to use.
-    forced_provider = os.environ.get("LLM_PROVIDER", "").lower()
-
-    gemini_key = os.environ.get("GEMINI_API_KEY")
-    openai_key = os.environ.get("OPENAI_API_KEY")
-    anthropic_key = os.environ.get("ANTHROPIC_API_KEY")
-
-    if forced_provider == "gemini" and gemini_key:
-        return _call_gemini(prompt, gemini_key)
-    elif forced_provider == "openai" and openai_key:
-        return _call_openai(prompt, openai_key)
-    elif forced_provider == "anthropic" and anthropic_key:
-        return _call_anthropic(prompt, anthropic_key)
-    elif not forced_provider:
-        # Auto-detect: first key found wins.
-        if gemini_key:
-            return _call_gemini(prompt, gemini_key)
-        if openai_key:
-            return _call_openai(prompt, openai_key)
-        if anthropic_key:
-            return _call_anthropic(prompt, anthropic_key)
-
-    raise RuntimeError(
-        "No LLM API key configured. Set one of: "
-        "GEMINI_API_KEY, OPENAI_API_KEY, or ANTHROPIC_API_KEY."
+def _provider_settings():
+    primary = os.getenv("LLM_PROVIDER", "").lower()
+    fallback = os.getenv("LLM_FALLBACK_PROVIDER", "").lower()
+    for name in (primary, fallback):
+        if name and name not in PROVIDERS:
+            raise RuntimeError(f"Unsupported LLM provider: {name}")
+    keys = {name: os.getenv(f"{name.upper()}_API_KEY") for name in PROVIDERS}
+    primary = primary or next((name for name, key in keys.items() if key), "")
+    settings = tuple(
+        (name, os.getenv(f"LLM_{name.upper()}_MODEL", PROVIDERS[name]), keys[name])
+        for name in dict.fromkeys((primary, fallback)) if keys.get(name)
     )
+    if not settings:
+        raise RuntimeError("Configure an API key for the primary or fallback LLM provider.")
+    return settings
+
+
+def _make_request(provider, model, key, prompt, stream):
+    if provider == "gemini":
+        method = "streamGenerateContent" if stream else "generateContent"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:{method}"
+        return url, {
+            "headers": {"x-goog-api-key": key}, "params": {"alt": "sse"} if stream else {},
+            "json": {
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"temperature": 0.2, "maxOutputTokens": 1024},
+            },
+        }
+    payload = {"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.2, "max_tokens": 1024, "stream": stream}
+    if provider == "openai":
+        return "https://api.openai.com/v1/chat/completions", {"headers": {"Authorization": f"Bearer {key}"}, "json": payload}
+    return "https://api.anthropic.com/v1/messages", {
+        "headers": {"x-api-key": key, "anthropic-version": "2023-06-01"}, "json": payload,
+    }
+
+
+def _extract_text(provider, data, stream):
+    if data.get("error"):
+        raise ProviderResponseError("Provider returned an error event.")
+    if provider == "gemini":
+        choices = data.get("candidates") or [{}]
+        parts = choices[0].get("content", {}).get("parts", [])
+        return "".join(part.get("text", "") for part in parts if not part.get("thought"))
+    if provider == "openai":
+        choices = data.get("choices") or [{}]
+        return choices[0].get("delta" if stream else "message", {}).get("content") or ""
+    if stream:
+        delta = data.get("delta", {})
+        return delta.get("text", "") if data.get("type") == "content_block_delta" and delta.get("type") == "text_delta" else ""
+    return "".join(part.get("text", "") for part in data.get("content", []) if part.get("type") == "text")
+
+
+def _sse_data(lines):
+    data_lines = []
+    for line in lines:
+        if line.startswith("data:"):
+            data_lines.append(line[5:].removeprefix(" "))
+        elif not line and data_lines:
+            yield "\n".join(data_lines)
+            data_lines.clear()
+    if data_lines:
+        yield "\n".join(data_lines)
+
+
+def _request_tokens(provider, model, key, prompt, stream):
+    url, request = _make_request(provider, model, key, prompt, stream)
+    if not stream:
+        response = httpx.post(url, timeout=60, **request)
+        response.raise_for_status()
+        yield _extract_text(provider, response.json(), False)
+        return
+    finished = False
+    with httpx.stream("POST", url, timeout=60, **request) as response:
+        response.raise_for_status()
+        for frame in _sse_data(response.iter_lines()):
+            if frame == "[DONE]":
+                finished = True
+                break
+            data = json.loads(frame)
+            if provider == "gemini":
+                finished |= bool((data.get("candidates") or [{}])[0].get("finishReason"))
+            elif provider == "openai":
+                finished |= bool((data.get("choices") or [{}])[0].get("finish_reason"))
+            else:
+                finished |= data.get("type") == "message_stop"
+            token = _extract_text(provider, data, True)
+            if token:
+                yield token
+    if not finished:
+        raise ProviderResponseError("Provider stream ended before the completion event.")
+
+
+def retry_after_seconds(value):
+    if value.isdecimal():
+        return float(value)
+    if value:
+        try:
+            date = parsedate_to_datetime(value)
+            return max(0.0, (date - datetime.now(timezone.utc)).total_seconds())
+        except (TypeError, ValueError, OverflowError):
+            pass
+    return 0.0
+
+
+def _retry_delay(error, attempt):
+    baseline = 2 ** attempt
+    if isinstance(error, httpx.HTTPStatusError):
+        code = error.response.status_code
+        if code not in (408, 429) and not 500 <= code < 600:
+            return None
+        wait = retry_after_seconds(error.response.headers.get("Retry-After", ""))
+        return min(60, max(baseline, wait))
+    return baseline
+
+
+def _generate(prompt, stream):
+    if _override_fn is not None:
+        yield _override_fn(prompt)
+        return
+    providers = _provider_settings()
+    cache_size = max(0, int(os.getenv("LLM_CACHE_SIZE", "64")))
+    cache_ttl = max(0, int(os.getenv("LLM_CACHE_TTL_SECONDS", "300")))
+    cache_key = hashlib.sha256(repr((providers, prompt)).encode()).digest()
+    with _cache_lock:
+        entry = _cache.pop(cache_key, None)
+        cached = entry and cache_size and time.monotonic() - entry[0] < cache_ttl
+        if cached:
+            _cache[cache_key] = entry
+    if cached:
+        yield entry[1]
+        return
+
+    retries = min(5, max(0, int(os.getenv("LLM_MAX_RETRIES", "2"))))
+    for provider in providers:
+        for attempt in range(retries + 1):
+            parts = []
+            try:
+                for token in _request_tokens(*provider, prompt, stream):
+                    if token:
+                        parts.append(token)
+                        yield token
+                if not parts:
+                    raise ProviderResponseError("Provider returned no answer text.")
+            except (httpx.HTTPError, ProviderResponseError, ValueError, TypeError, KeyError) as exc:
+                if parts:
+                    raise
+                last_error = exc
+                delay = _retry_delay(exc, attempt)
+                if delay is None or attempt == retries:
+                    break
+                time.sleep(delay)
+            else:
+                if cache_size and cache_ttl:
+                    with _cache_lock:
+                        _cache[cache_key] = (time.monotonic(), "".join(parts))
+                        while len(_cache) > cache_size:
+                            _cache.popitem(last=False)
+                return
+    raise last_error
+
+
+def generate_answer(prompt):
+    return "".join(_generate(prompt, stream=False))
+
+
+def stream_answer(prompt):
+    yield from _generate(prompt, stream=True)

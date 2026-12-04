@@ -19,7 +19,7 @@ import re
 from typing import List, Dict, Any, Optional
 
 from app.services.retrieval import enabled, retrieval_confidence, retrieve
-from app.services.llm import generate_answer
+from app.services.llm import generate_answer, stream_answer
 from app.database.vector_store import VectorStore
 
 
@@ -242,28 +242,37 @@ def run_query(
                        page, and chunk_index.
     """
 
-    standalone = rewrite_question(question, history or [])
-    mode = "rerank" if enabled("RAG_RERANK_ENABLED", default="true") else "hybrid"
-    chunks = retrieve(standalone, document_id, top_k, mode if use_hybrid else "vector", _vector_store)
+    standalone, chunks = _retrieve_for_question(question, document_id, top_k, use_hybrid, history)
     return answer_from_chunks(standalone, chunks)
 
 
-def answer_from_chunks(question: str, chunks: list[dict]) -> dict:
-    confidence = retrieval_confidence(chunks)
+def _retrieve_for_question(question, document_id, top_k, use_hybrid, history):
+    standalone = rewrite_question(question, history or [])
+    mode = "rerank" if enabled("RAG_RERANK_ENABLED", default="true") else "hybrid"
+    chunks = retrieve(standalone, document_id, top_k, mode if use_hybrid else "vector", _vector_store)
+    return standalone, chunks
+
+
+def stream_query(question, document_id=None, history=None):
+    standalone, chunks = _retrieve_for_question(question, document_id, 5, True, history)
     if not chunks:
-        return {"answer": NO_ANSWER, "citations": [], "confidence": confidence}
+        yield "final", answer_from_chunks(standalone, chunks)
+        return
+    tokens = []
+    for token in stream_answer(construct_prompt(standalone, chunks)):
+        tokens.append(token)
+        yield "token", {"text": token}
+    yield "final", _answer_payload("".join(tokens), chunks)
 
-    # Step 2: Construct the grounded prompt.
-    prompt = construct_prompt(question, chunks)
 
-    # Step 3: Generate the answer.
-    answer = generate_answer(prompt)
+def answer_from_chunks(question: str, chunks: list[dict]) -> dict:
+    answer = generate_answer(construct_prompt(question, chunks)) if chunks else NO_ANSWER
+    return _answer_payload(answer, chunks)
 
-    # Step 4: Parse citations from the answer text.
-    citations = parse_citations(answer, chunks)
 
+def _answer_payload(answer, chunks):
     return {
         "answer": answer,
-        "citations": citations,
-        "confidence": confidence,
+        "citations": parse_citations(answer, chunks),
+        "confidence": retrieval_confidence(chunks),
     }
