@@ -3,7 +3,7 @@
 import json
 import re
 import sys
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -32,8 +32,9 @@ def passage_ranks(evidence, chunks):
 
 
 @contextmanager
-def benchmark_corpus(held_out=False):
-    with TemporaryDirectory(prefix="rag-benchmark-", ignore_cleanup_errors=True) as temp:
+def benchmark_corpus(held_out=False, data_path=None):
+    directory = nullcontext(data_path) if data_path else TemporaryDirectory(prefix="rag-benchmark-", ignore_cleanup_errors=True)
+    with directory as temp:
         # Retrieval modules also initialize serving stores on import. Point all stores
         # at the benchmark database while this standalone process runs the evaluation.
         original_path = vector_store.CHROMA_DATA_PATH

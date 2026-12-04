@@ -4,7 +4,7 @@ import chromadb
 from typing import List, Dict, Any, Optional
 
 # Define the persistent directory relative to the project root
-CHROMA_DATA_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "data", "chroma_db")
+CHROMA_DATA_PATH = os.getenv("RAG_CHROMA_DIR", os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "data", "chroma_db"))
 document_lock = RLock()
 
 class VectorStore:
@@ -52,7 +52,7 @@ class VectorStore:
         )
         return len(results.get("ids", []))
 
-    def get_all_documents(self) -> List[Dict[str, Any]]:
+    def get_all_documents(self, *, include_storage=False) -> List[Dict[str, Any]]:
         """
         Retrieves all chunks to aggregate and list ingested documents with chunk counts.
         """
@@ -71,6 +71,9 @@ class VectorStore:
             source = meta.get("source", "unknown")
             if source not in doc_stats:
                 doc_stats[source] = {"document_id": source, "filename": meta.get("filename", source), "chunk_count": 0}
+                if include_storage:
+                    doc_stats[source]["storage_key"] = meta.get("storage_key")
+                    doc_stats[source]["has_filename"] = "filename" in meta
             doc_stats[source]["chunk_count"] += 1
             
         return list(doc_stats.values())

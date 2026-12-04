@@ -1,4 +1,5 @@
 import json
+from email.message import Message
 from typing import Literal
 from urllib.parse import quote
 
@@ -43,6 +44,16 @@ class QueryResponse(BaseModel):
 
 
 async def read_upload(file):
+    disposition = Message()
+    disposition["Content-Disposition"] = file.headers.get("content-disposition", "")
+    # The multipart parser can strip a client-supplied Windows drive path.
+    # Validate the original name before accepting the parsed basename.
+    original_name = disposition.get_filename()
+    if original_name is not None:
+        try:
+            ingestion.validate_filename(original_name)
+        except DocumentError as exc:
+            raise HTTPException(status_code=exc.status, detail=exc.detail) from exc
     limit = max_upload_bytes()
     if file.size is not None and file.size > limit:
         raise HTTPException(status_code=413, detail="The uploaded file exceeds the size limit.")

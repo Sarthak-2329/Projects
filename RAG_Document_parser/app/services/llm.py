@@ -20,6 +20,19 @@ PROVIDERS = {
 _override_fn = None
 _cache = OrderedDict()
 _cache_lock = Lock()
+_cache_epoch = 0
+
+
+def cache_epoch():
+    with _cache_lock:
+        return _cache_epoch
+
+
+def invalidate_answer_cache():
+    global _cache_epoch
+    with _cache_lock:
+        _cache_epoch += 1
+        _cache.clear()
 
 
 class ProviderResponseError(RuntimeError):
@@ -147,17 +160,18 @@ def _retry_delay(error, attempt):
     return baseline
 
 
-def _generate(prompt, stream):
+def _generate(prompt, stream, cache_context):
     if _override_fn is not None:
         yield _override_fn(prompt)
         return
     providers = _provider_settings()
     cache_size = max(0, int(os.getenv("LLM_CACHE_SIZE", "64")))
     cache_ttl = max(0, int(os.getenv("LLM_CACHE_TTL_SECONDS", "300")))
-    cache_key = hashlib.sha256(repr((providers, prompt)).encode()).digest()
+    epoch, scope, rewritten = cache_context if cache_context is not None else (cache_epoch(), None, None)
+    cache_key = hashlib.sha256(repr((epoch, scope, rewritten, providers, prompt)).encode()).digest()
     with _cache_lock:
         entry = _cache.pop(cache_key, None)
-        cached = entry and cache_size and time.monotonic() - entry[0] < cache_ttl
+        cached = entry and epoch == _cache_epoch and cache_size and time.monotonic() - entry[0] < cache_ttl
         if cached:
             _cache[cache_key] = entry
     if cached:
@@ -186,16 +200,17 @@ def _generate(prompt, stream):
             else:
                 if cache_size and cache_ttl:
                     with _cache_lock:
-                        _cache[cache_key] = (time.monotonic(), "".join(parts))
-                        while len(_cache) > cache_size:
-                            _cache.popitem(last=False)
+                        if epoch == _cache_epoch:
+                            _cache[cache_key] = (time.monotonic(), "".join(parts))
+                            while len(_cache) > cache_size:
+                                _cache.popitem(last=False)
                 return
     raise last_error
 
 
-def generate_answer(prompt):
-    return "".join(_generate(prompt, stream=False))
+def generate_answer(prompt, *, cache_context=None):
+    return "".join(_generate(prompt, stream=False, cache_context=cache_context))
 
 
-def stream_answer(prompt):
-    yield from _generate(prompt, stream=True)
+def stream_answer(prompt, *, cache_context=None):
+    yield from _generate(prompt, stream=True, cache_context=cache_context)

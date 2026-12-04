@@ -22,7 +22,7 @@ def test_follow_up_rewrite_uses_bounded_history_and_keeps_scope(monkeypatch):
     monkeypatch.setenv("RAG_RERANK_ENABLED", "false")
     prompts = []
 
-    def generate(prompt):
+    def generate(prompt, **kwargs):
         prompts.append(prompt)
         return "When did Alder reopen?" if len(prompts) == 1 else "Tuesday [1]."
 
@@ -65,7 +65,7 @@ def test_low_confidence_is_only_a_hint(monkeypatch):
     monkeypatch.setenv("RAG_REFUSE_LOW_CONFIDENCE", "true")
     monkeypatch.setenv("RAG_RERANK_MEDIUM_MIN", "-2")
     monkeypatch.setenv("RAG_RERANK_HIGH_MIN", "3")
-    def answer(prompt):
+    def answer(prompt, **kwargs):
         assert "confidence" not in prompt
         return "Tuesday [1]."
 

@@ -19,7 +19,7 @@ import re
 from typing import List, Dict, Any, Optional
 
 from app.services.retrieval import enabled, retrieval_confidence, retrieve
-from app.services.llm import generate_answer, stream_answer
+from app.services.llm import cache_epoch, generate_answer, stream_answer
 from app.database.vector_store import VectorStore
 
 
@@ -242,31 +242,33 @@ def run_query(
                        page, and chunk_index.
     """
 
-    standalone, chunks = _retrieve_for_question(question, document_id, top_k, use_hybrid, history)
-    return answer_from_chunks(standalone, chunks)
+    standalone, chunks, context = _retrieve_for_question(question, document_id, top_k, use_hybrid, history)
+    return answer_from_chunks(standalone, chunks, cache_context=context)
 
 
 def _retrieve_for_question(question, document_id, top_k, use_hybrid, history):
     standalone = rewrite_question(question, history or [])
     mode = "rerank" if enabled("RAG_RERANK_ENABLED", default="true") else "hybrid"
+    epoch = cache_epoch()
     chunks = retrieve(standalone, document_id, top_k, mode if use_hybrid else "vector", _vector_store)
-    return standalone, chunks
+    return standalone, chunks, (epoch, document_id, standalone)
 
 
 def stream_query(question, document_id=None, history=None):
-    standalone, chunks = _retrieve_for_question(question, document_id, 5, True, history)
+    standalone, chunks, context = _retrieve_for_question(question, document_id, 5, True, history)
     if not chunks:
         yield "final", answer_from_chunks(standalone, chunks)
         return
     tokens = []
-    for token in stream_answer(construct_prompt(standalone, chunks)):
+    for token in stream_answer(construct_prompt(standalone, chunks), cache_context=context):
         tokens.append(token)
         yield "token", {"text": token}
     yield "final", _answer_payload("".join(tokens), chunks)
 
 
-def answer_from_chunks(question: str, chunks: list[dict]) -> dict:
-    answer = generate_answer(construct_prompt(question, chunks)) if chunks else NO_ANSWER
+def answer_from_chunks(question: str, chunks: list[dict], *, cache_context=None) -> dict:
+    context = cache_context if cache_context is not None else (cache_epoch(), None, question)
+    answer = generate_answer(construct_prompt(question, chunks), cache_context=context) if chunks else NO_ANSWER
     return _answer_payload(answer, chunks)
 
 

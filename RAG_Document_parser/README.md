@@ -77,9 +77,9 @@ Both ranked lists are merged with **Reciprocal Rank Fusion** (`score = Σ 1/(k +
 
 ## Evaluation Results
 
-The selected default is MiniLM reranking over 30 hybrid candidates, with no score blend or protected slots. On the held-out set it scored 15/16 complete at five and 12/16 at rank one. See the [full tuning sweep and held-out comparison](eval/tuning_report.md).
+**Held-out headline: 15/16 complete at five and 12/16 at rank one** with MiniLM reranking over 30 hybrid candidates. Plain hybrid scored 12/16 and 11/16 respectively. The held-out set contains 20 questions across six synthetic documents, including four no-answer cases without passage ranks. This small benchmark measures retrieval evidence, while live answer correctness requires a separate run. See the [full tuning sweep and held-out comparison](eval/tuning_report.md).
 
-The retrieval benchmark uses 48 questions across four synthetic campus operations documents with overlapping vocabulary. A question has complete evidence when all expected passages appear in the five retrieved chunks. No-answer cases measure the low-confidence signal separately.
+The **in-sample** tuning benchmark below uses 48 questions built from 12 templates across four synthetic campus documents. The 40/40 result comes from the same corpus used to choose reranker settings. Complete evidence means every expected passage appears in the five retrieved chunks. No-answer cases measure the low-confidence hint separately.
 
 <!-- EVAL_RESULTS_TABLE_START -->
 
@@ -95,6 +95,17 @@ The retrieval benchmark uses 48 questions across four synthetic campus operation
 
 The 20-candidate reranker missed the Birch acoustic liner (`q15`), which the 30-candidate reranker restored. Hybrid found both passages for the Cedar annual drill and entry waiver (`q34`), while vector search missed the review passage. Reranking moved the VX-714 lookup (`q30`) from rank four in hybrid to rank one. See the [per-question ranks](eval/retrieval_results.md).
 <!-- EVAL_RESULTS_TABLE_END -->
+
+### Local query performance
+
+Measured on Windows 11 with an Intel Core i5-12500H and one Torch CPU thread. Each mode ran in a fresh process with weights already downloaded, a mocked provider, and 60 serial warm queries over the held-out corpus. First-query time includes lazy model loading. Startup measures imports and Chroma initialization separately. Peak RSS covers the entire query process. These timings exclude network calls and HTTP transport.
+
+| Mode | Startup | Cold first query | Warm p50 | Warm p95 | Peak RSS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Hybrid | 17,436.2 ms | 569.5 ms | 41.5 ms | 47.1 ms | 536.6 MiB |
+| Hybrid + MiniLM rerank-30 | 13,906.4 ms | 2,112.2 ms | 1,314.2 ms | 1,507.7 ms | 707.8 MiB |
+
+Use `RAG_RERANK_ENABLED=false` on small hosts to select plain hybrid. Reproduce with `python -m eval.benchmark_latency` after downloading the model weights. [Raw measurements](eval/latency_results.json)
 
 ---
 
@@ -244,6 +255,17 @@ curl http://127.0.0.1:8000/documents
 
 `GET /documents/{id}/file` returns the original bytes with an inline content disposition. `DELETE /documents/{id}` returns `204` and removes the file and vector chunks. BM25 reads chunks from Chroma at query time, so deletion also removes them from keyword retrieval. New uploads are stored in `data/uploads` by default. Set `RAG_UPLOAD_DIR` to use another directory. Legacy filename IDs remain queryable and deletable. Their originals are available after re-uploading with replacement.
 
+### Re-key legacy filename IDs
+
+Stop the backend and back up Chroma and uploads. Prepare a JSON manifest mapping each old filename ID to its original file path. Paths may be absolute or relative to the manifest. Chroma chunks alone cannot recover a SHA-256 of the original bytes. The tool reports unmapped originals separately and does not invent hashes for them.
+
+```bash
+python -m scripts.rekey_legacy_documents originals.json
+python -m scripts.rekey_legacy_documents originals.json --apply
+```
+
+The first command uses a temporary copy of the index. Inspect the old-to-new mapping before applying. Applying reindexes available originals, stores their file bytes, and retires their old IDs. Update saved client references from the reported mapping.
+
 ### `POST /query` — Ask a Question
 
 ```bash
@@ -294,6 +316,8 @@ Both query routes share a per-client limit of 30 requests in 60 seconds by defau
 ### Provider reliability and health
 
 Transient provider failures get exponential-backoff retries. Set `LLM_MAX_RETRIES` to change the default of two additional attempts and `LLM_FALLBACK_PROVIDER` to enable a second provider with a configured key. Streaming can retry or fall back until the first token has been sent. The process-local response cache defaults to 64 entries and a 300-second lifetime, configurable with `LLM_CACHE_SIZE` and `LLM_CACHE_TTL_SECONDS`. Set either to zero to disable it. Responses are cached only after successful generation.
+
+Answer cache keys include document scope, rewritten query, provider and model configuration, and the grounded prompt. Successful document writes invalidate existing cached answers. Jobs, rate limits, and the cache are process-local. **Run exactly one backend worker and one backend replica** to keep job lookups, rate limits, and cache invalidation consistent.
 
 `LLM_GEMINI_MODEL`, `LLM_OPENAI_MODEL`, and `LLM_ANTHROPIC_MODEL` override the provider model. The Anthropic default now uses `claude-haiku-4-5-20251001` because Claude Haiku 3.5 was retired. [Anthropic model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations)
 

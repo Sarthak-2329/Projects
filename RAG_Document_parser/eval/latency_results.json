@@ -1,0 +1,22 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "torch_threads": 1,
+  "results": {
+    "hybrid": {
+      "startup_ms": 17436.2,
+      "cold_first_ms": 569.5,
+      "p50_ms": 41.5,
+      "p95_ms": 47.1,
+      "peak_rss_mib": 536.6,
+      "warm_queries": 60
+    },
+    "rerank": {
+      "startup_ms": 13906.4,
+      "cold_first_ms": 2112.2,
+      "p50_ms": 1314.2,
+      "p95_ms": 1507.7,
+      "peak_rss_mib": 707.8,
+      "warm_queries": 60
+    }
+  }
+}

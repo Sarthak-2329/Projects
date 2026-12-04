@@ -18,7 +18,7 @@ async def test_stream_has_tokens_final_citations_and_latency(monkeypatch, caplog
     monkeypatch.setattr(query, "retrieve", lambda *args: [
         {"text": "The gate opened Tuesday.", "metadata": {"source": "abc", "filename": "record.txt", "page": 1}, "distance": 0.7},
     ])
-    monkeypatch.setattr(query, "stream_answer", lambda prompt: iter(["Tuesday", " [1]."]))
+    monkeypatch.setattr(query, "stream_answer", lambda prompt, **kwargs: iter(["Tuesday", " [1]."]))
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         response = await client.post("/query/stream", json={"question": "When did the gate open?", "document_id": "abc"})
 
@@ -102,6 +102,28 @@ def test_provider_retry_fallback_and_shared_cache(monkeypatch):
     assert llm.generate_answer("Prompt") == "Fallback result."
     assert list(llm.stream_answer("Prompt")) == ["Fallback result."]
     assert calls == ["gemini", "gemini", "openai"] and waits == [3]
+
+
+def test_cache_key_distinguishes_scope_rewritten_query_and_provider_model(monkeypatch):
+    provider_configuration(monkeypatch)
+    calls = []
+
+    def request(provider, model, key, prompt, stream):
+        calls.append((provider, model))
+        yield str(len(calls))
+
+    monkeypatch.setattr(llm, "_request_tokens", request)
+
+    def answer(scope, rewrite):
+        return llm.generate_answer("Same prompt", cache_context=(llm.cache_epoch(), scope, rewrite))
+
+    assert answer(None, "A") == answer(None, "A") == "1"
+    assert answer("doc", "A") == "2"
+    assert answer("doc", "B") == "3"
+    monkeypatch.setenv("LLM_GEMINI_MODEL", "different-model")
+    assert answer("doc", "B") == "4"
+    monkeypatch.setenv("LLM_PROVIDER", "openai")
+    assert answer("doc", "B") == "5"
 
 
 def test_failed_partial_stream_does_not_retry_switch_or_cache(monkeypatch):
