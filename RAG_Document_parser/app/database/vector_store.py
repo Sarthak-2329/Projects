@@ -104,7 +104,7 @@ class VectorStore:
         effective_k = min(top_k, actual_count)
 
         # Build an optional where-filter to scope results to a single document.
-        where_filter = {"source": document_id} if document_id else None
+        where_filter = {"source": document_id} if document_id is not None else None
 
         results = self.collection.query(
             query_embeddings=[query_embedding],

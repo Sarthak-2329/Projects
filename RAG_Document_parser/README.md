@@ -247,7 +247,7 @@ curl -X POST http://127.0.0.1:8000/query \
 }
 ```
 
-`document_id` is optional — omit it to search across all ingested documents.
+Omit `document_id` or pass `null` to search across all ingested documents. Any string, including an empty string, is an exact document filter. If no document matches, the query returns the standard no-answer response with no citations.
 
 ---
 

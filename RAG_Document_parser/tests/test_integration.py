@@ -26,6 +26,7 @@ Run with:
 import os
 import re
 import subprocess
+import sys
 import pytest
 from httpx import AsyncClient, ASGITransport
 from reportlab.pdfgen import canvas
@@ -202,7 +203,7 @@ def test_existing_test_suite_passes():
     project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     result = subprocess.run(
         [
-            ".venv/bin/pytest",
+            sys.executable, "-m", "pytest",
             "tests/test_ingestion.py",
             "tests/test_query.py",
             "-v", "--tb=short"

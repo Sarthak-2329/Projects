@@ -188,7 +188,7 @@ def _get_all_chunks(document_id: Optional[str] = None) -> List[Dict[str, Any]]:
         return []
 
     # Build optional where filter.
-    where = {"source": document_id} if document_id else None
+    where = {"source": document_id} if document_id is not None else None
     kwargs = {"include": ["documents", "metadatas"]}
     if where:
         kwargs["where"] = where

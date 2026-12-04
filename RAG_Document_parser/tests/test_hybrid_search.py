@@ -155,9 +155,37 @@ def setup_hybrid_test_environment():
         os.remove(HYBRID_TEST_PDF)
 
 
+@pytest.mark.parametrize("document_id", ["", "missing.pdf", HYBRID_TEST_PDF, None])
+def test_document_scope_applies_to_both_retrievers(setup_hybrid_test_environment, document_id):
+    from app.services.hybrid_search import _get_all_chunks, hybrid_query
+
+    store = setup_hybrid_test_environment
+    other_document = "other.pdf"
+    other_chunk = "other.pdf_p1_c0"
+    embedding = generate_embeddings([CHUNK_A_TEXT])[0]
+    store.add_chunks(
+        [other_chunk], [embedding], [CHUNK_A_TEXT],
+        [{"source": other_document, "page": 1, "chunk_index": 0}],
+    )
+    try:
+        expected = {
+            None: {HYBRID_TEST_PDF, other_document},
+            HYBRID_TEST_PDF: {HYBRID_TEST_PDF},
+        }.get(document_id, set())
+        for chunks in (
+            store.query_chunks(embedding, top_k=20, document_id=document_id),
+            _get_all_chunks(document_id),
+            hybrid_query(CHUNK_A_TEXT, top_k=20, document_id=document_id),
+        ):
+            assert {chunk["metadata"]["source"] for chunk in chunks} == expected
+    finally:
+        store.collection.delete(ids=[other_chunk])
+
+
 # ---------------------------------------------------------------------------
 # Test 1: RRF unit test
 # ---------------------------------------------------------------------------
+
 
 def test_rrf_combines_ranked_lists_correctly():
     """
