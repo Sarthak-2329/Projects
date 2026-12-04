@@ -15,8 +15,10 @@ venv/
 .venv/
 env/
 
-# ChromaDB local data — not committed; re-seeded on startup in production
-data/chroma_db/
+# Runtime storage
+/data/chroma_db/
+/data/uploads/
+/uploads/
 
 # Environment variables — never commit real keys
 .env
