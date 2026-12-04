@@ -77,21 +77,23 @@ Both ranked lists are merged with **Reciprocal Rank Fusion** (`score = Σ 1/(k +
 
 ## Evaluation Results
 
+The selected default is MiniLM reranking over 30 hybrid candidates, with no score blend or protected slots. On the held-out set it scored 15/16 complete at five and 12/16 at rank one. See the [full tuning sweep and held-out comparison](eval/tuning_report.md).
+
 The retrieval benchmark uses 48 questions across four synthetic campus operations documents with overlapping vocabulary. A question has complete evidence when all expected passages appear in the five retrieved chunks. No-answer cases measure the low-confidence signal separately.
 
 <!-- EVAL_RESULTS_TABLE_START -->
 
 | Metric | Vector only | Hybrid | Hybrid + rerank |
 | --- | ---: | ---: | ---: |
-| Complete evidence at 5 | 35/40 | 40/40 | 37/40 |
-| First passage at rank 1 | 37/40 | 28/40 | 37/40 |
-| Paraphrase complete at 5 | 20/20 | 20/20 | 17/20 |
+| Complete evidence at 5 | 35/40 | 40/40 | 40/40 |
+| First passage at rank 1 | 37/40 | 28/40 | 40/40 |
+| Paraphrase complete at 5 | 20/20 | 20/20 | 20/20 |
 | Exact ID complete at 5 | 8/8 | 8/8 | 8/8 |
 | Multi-chunk complete at 5 | 7/12 | 12/12 | 12/12 |
 | No-answer flagged low | 0/8 | 0/8 | 3/8 |
-| Answerable flagged low | 0/40 | 0/40 | 3/40 |
+| Answerable flagged low | 0/40 | 0/40 | 1/40 |
 
-Vector search found the Birch acoustic liner (`q15`) first, hybrid placed it third, and reranking dropped it from the top five. Hybrid found both passages for the Cedar annual drill and entry waiver (`q34`), while vector search missed the review passage. Reranking moved the VX-714 lookup (`q30`) from rank four in hybrid to rank one. All methods rated the missing duration of Alder's signed waiver (`q12`) high confidence. See the [per-question ranks](eval/retrieval_results.md).
+The 20-candidate reranker missed the Birch acoustic liner (`q15`), which the 30-candidate reranker restored. Hybrid found both passages for the Cedar annual drill and entry waiver (`q34`), while vector search missed the review passage. Reranking moved the VX-714 lookup (`q30`) from rank four in hybrid to rank one. See the [per-question ranks](eval/retrieval_results.md).
 <!-- EVAL_RESULTS_TABLE_END -->
 
 ---
@@ -175,7 +177,7 @@ Outputs are `eval/retrieval_results.json` and `eval/retrieval_results.md`. For l
 python -m eval.run_live_answer_eval --allow-provider
 ```
 
-The live script writes `eval/live_answer_results.json` with per-method keyword and refusal checks. The repository also includes the historical [single-PDF results](eval/eval_results.md).
+The live script writes `eval/live_answer_results.json` with per-method keyword and refusal checks. It waits 12 seconds between attempts by default and retries HTTP 429 responses. Use `--interval` to match your provider's rate limit and `--resume` to continue from the same file after a quota reset. The repository also includes the historical [single-PDF results](eval/eval_results.md).
 
 ---
 
@@ -259,13 +261,16 @@ The request can include `history`, an array of up to 20 prior messages in chrono
 
 | Environment variable | Default | Purpose |
 | --- | --- | --- |
-| `RAG_RERANK_ENABLED` | `false` | Reorder hybrid candidates with a cross-encoder. |
+| `RAG_RERANK_ENABLED` | `true` | Reorder hybrid candidates with a cross-encoder. Set to `false` for plain hybrid. |
 | `RAG_RERANK_MODEL` | `cross-encoder/ms-marco-MiniLM-L6-v2` | Model name or local path. |
-| `RAG_RERANK_CANDIDATES` | `20` | Number of candidates scored before retaining the top five. |
+| `RAG_RERANK_CANDIDATES` | `30` | Number of candidates scored before retaining the top five. |
+| `RAG_RERANK_RRF_WEIGHT` | `0` | Weight of min-max normalized hybrid RRF in the blended score, from 0 to 1. |
+| `RAG_RERANK_KEEP_HYBRID` | `0` | Number of original hybrid leaders guaranteed a place in the final results. |
 | `RAG_HISTORY_MESSAGES` | `6` | Prior messages used for rewriting. Set to `0` to disable. |
 | `RAG_VECTOR_MEDIUM_MAX_DISTANCE` / `RAG_VECTOR_HIGH_MAX_DISTANCE` | `1.55` / `1.15` | Maximum squared L2 distance for each confidence level in vector and hybrid search. |
 | `RAG_RERANK_MEDIUM_MIN` / `RAG_RERANK_HIGH_MIN` | `-2.0` / `3.0` | Minimum cross-encoder score for each confidence level. Tune when changing models. |
-| `RAG_REFUSE_LOW_CONFIDENCE` | `false` | Return a no-answer response immediately at low confidence. By default the model is asked to answer only if passages provide direct support. |
+
+Confidence is a UI hint only. It does not change the answer prompt, block generation, or trigger abstention. The answer prompt asks the model to abstain when the source passages lack direct evidence.
 
 ---
 

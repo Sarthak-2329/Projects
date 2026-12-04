@@ -358,7 +358,7 @@
           "dogwood.txt_p2_c1",
           "birch.txt_p2_c1",
           "cedar.txt_p2_c1",
-          "alder.txt_p5_c4"
+          "alder.txt_p11_c10"
         ]
       }
     }
@@ -761,15 +761,15 @@
       },
       "rerank": {
         "ranks": [
-          null
+          1
         ],
-        "confidence": "low",
+        "confidence": "high",
         "chunks": [
+          "birch.txt_p6_c5",
+          "birch.txt_p1_c0",
           "birch.txt_p9_c8",
-          "birch.txt_p5_c4",
-          "birch.txt_p12_c11",
-          "birch.txt_p10_c9",
-          "birch.txt_p3_c2"
+          "dogwood.txt_p6_c5",
+          "cedar.txt_p6_c5"
         ]
       }
     }
@@ -977,7 +977,7 @@
           "cedar.txt_p2_c1",
           "dogwood.txt_p2_c1",
           "alder.txt_p2_c1",
-          "birch.txt_p5_c4"
+          "birch.txt_p11_c10"
         ]
       }
     }
@@ -1386,9 +1386,9 @@
         "chunks": [
           "cedar.txt_p6_c5",
           "cedar.txt_p12_c11",
+          "cedar.txt_p10_c9",
           "cedar.txt_p3_c2",
-          "birch.txt_p6_c5",
-          "cedar.txt_p1_c0"
+          "birch.txt_p6_c5"
         ]
       }
     }
@@ -1432,15 +1432,15 @@
       },
       "rerank": {
         "ranks": [
-          null
+          1
         ],
-        "confidence": "medium",
+        "confidence": "high",
         "chunks": [
+          "cedar.txt_p8_c7",
           "birch.txt_p8_c7",
           "cedar.txt_p4_c3",
           "alder.txt_p8_c7",
-          "cedar.txt_p10_c9",
-          "cedar.txt_p5_c4"
+          "dogwood.txt_p8_c7"
         ]
       }
     }
@@ -1596,7 +1596,7 @@
           "birch.txt_p2_c1",
           "dogwood.txt_p2_c1",
           "alder.txt_p2_c1",
-          "cedar.txt_p5_c4"
+          "cedar.txt_p11_c10"
         ]
       }
     }
@@ -1808,8 +1808,8 @@
           "cedar.txt_p1_c0",
           "cedar.txt_p3_c2",
           "cedar.txt_p2_c1",
-          "cedar.txt_p9_c8",
-          "cedar.txt_p5_c4"
+          "cedar.txt_p11_c10",
+          "cedar.txt_p9_c8"
         ]
       }
     }
@@ -1955,7 +1955,7 @@
           "dogwood.txt_p5_c4",
           "dogwood.txt_p3_c2",
           "dogwood.txt_p9_c8",
-          "dogwood.txt_p7_c6"
+          "dogwood.txt_p6_c5"
         ]
       }
     }
@@ -1999,15 +1999,15 @@
       },
       "rerank": {
         "ranks": [
-          null
+          1
         ],
-        "confidence": "low",
+        "confidence": "high",
         "chunks": [
+          "dogwood.txt_p6_c5",
           "cedar.txt_p6_c5",
+          "dogwood.txt_p12_c11",
           "dogwood.txt_p1_c0",
-          "birch.txt_p6_c5",
-          "alder.txt_p6_c5",
-          "dogwood.txt_p4_c3"
+          "birch.txt_p6_c5"
         ]
       }
     }
@@ -2215,7 +2215,7 @@
           "alder.txt_p2_c1",
           "birch.txt_p2_c1",
           "cedar.txt_p2_c1",
-          "dogwood.txt_p10_c9"
+          "dogwood.txt_p11_c10"
         ]
       }
     }
@@ -2425,10 +2425,10 @@
         "confidence": "low",
         "chunks": [
           "dogwood.txt_p1_c0",
+          "dogwood.txt_p9_c8",
           "dogwood.txt_p12_c11",
           "dogwood.txt_p5_c4",
-          "dogwood.txt_p3_c2",
-          "dogwood.txt_p6_c5"
+          "dogwood.txt_p3_c2"
         ]
       }
     }

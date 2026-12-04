@@ -1,16 +1,16 @@
 # Retrieval benchmark
 
-Four synthetic campus operations documents. All methods return five chunks. Every labeled passage must appear in the top five for complete evidence. For no-answer questions, low confidence is a signal to abstain.
+Four synthetic campus operations documents. All methods return five chunks. Every labeled passage must appear in the top five for complete evidence. Low confidence is a UI hint. The no-answer row measures how often that hint appears.
 
 | Metric | Vector only | Hybrid | Hybrid + rerank |
 | --- | ---: | ---: | ---: |
-| Complete evidence at 5 | 35/40 | 40/40 | 37/40 |
-| First passage at rank 1 | 37/40 | 28/40 | 37/40 |
-| Paraphrase complete at 5 | 20/20 | 20/20 | 17/20 |
+| Complete evidence at 5 | 35/40 | 40/40 | 40/40 |
+| First passage at rank 1 | 37/40 | 28/40 | 40/40 |
+| Paraphrase complete at 5 | 20/20 | 20/20 | 20/20 |
 | Exact ID complete at 5 | 8/8 | 8/8 | 8/8 |
 | Multi-chunk complete at 5 | 7/12 | 12/12 | 12/12 |
 | No-answer flagged low | 0/8 | 0/8 | 3/8 |
-| Answerable flagged low | 0/40 | 0/40 | 3/40 |
+| Answerable flagged low | 0/40 | 0/40 | 1/40 |
 
 ## Per-question results
 
@@ -32,7 +32,7 @@ Cells show one rank per expected passage, or the confidence for no-answer cases.
 | q12 | no_answer | How long does an Alder temporary access waiver remain valid after it is signed? | high | high | high |
 | q13 | paraphrase | What holds potential energy in pressurized gas at Birch when electricity fails? | 1 | 1 | 1 |
 | q14 | paraphrase | What's the walkable alternate way down after Birch secures the usual route? | 1 | 1 | 1 |
-| q15 | paraphrase | What material muffles the machinery at Birch? | 1 | 3 | miss |
+| q15 | paraphrase | What material muffles the machinery at Birch? | 1 | 3 | 1 |
 | q16 | paraphrase | At Birch, whose sign-off can waive the normal access prohibition? | 1 | 1 | 1 |
 | q17 | paraphrase | What hue means the spare machine is ready at Birch? | 1 | 1 | 1 |
 | q18 | exact_id | What item should a technician bring back for VX-471? | 2 | 2 | 1 |
@@ -45,7 +45,7 @@ Cells show one rank per expected passage, or the confidence for no-answer cases.
 | q25 | paraphrase | Which chemistry lets Cedar keep operating during a blackout? | 3 | 1 | 1 |
 | q26 | paraphrase | Where can a pedestrian cross after Cedar seals the regular approach? | 1 | 1 | 1 |
 | q27 | paraphrase | What fibrous padding absorbs sound around Cedar's equipment? | 1 | 1 | 1 |
-| q28 | paraphrase | Who can make an exception to Cedar's restriction on entry? | 1 | 2 | miss |
+| q28 | paraphrase | Who can make an exception to Cedar's restriction on entry? | 1 | 2 | 1 |
 | q29 | paraphrase | Which light means the spare system is waiting to be used at Cedar? | 1 | 1 | 1 |
 | q30 | exact_id | What item should a technician bring back for VX-714? | 3 | 4 | 1 |
 | q31 | exact_id | Which stock number identifies the silver locking clip at Cedar? | 1 | 1 | 1 |
@@ -56,7 +56,7 @@ Cells show one rank per expected passage, or the confidence for no-answer cases.
 | q36 | no_answer | What was the date of Cedar's last completed scheduled review? | high | high | high |
 | q37 | paraphrase | What stores energy in pressurized liquid for Dogwood during a blackout? | 1 | 1 | 1 |
 | q38 | paraphrase | Which way can walkers get through once Dogwood bars the normal approach? | 1 | 1 | 1 |
-| q39 | paraphrase | What repurposed fabric keeps Dogwood's machinery quieter? | 1 | 2 | miss |
+| q39 | paraphrase | What repurposed fabric keeps Dogwood's machinery quieter? | 1 | 2 | 1 |
 | q40 | paraphrase | Who at Dogwood can set aside the normal entry restriction? | 1 | 1 | 1 |
 | q41 | paraphrase | Which visible indication shows reserve equipment waiting to take over at Dogwood? | 1 | 3 | 1 |
 | q42 | exact_id | What item should a technician bring back for VX-741? | 1 | 2 | 1 |

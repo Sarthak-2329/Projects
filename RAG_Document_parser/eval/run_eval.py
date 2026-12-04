@@ -32,7 +32,7 @@ def passage_ranks(evidence, chunks):
 
 
 @contextmanager
-def benchmark_corpus():
+def benchmark_corpus(held_out=False):
     with TemporaryDirectory(prefix="rag-benchmark-", ignore_cleanup_errors=True) as temp:
         # Retrieval modules also initialize serving stores on import. Point all stores
         # at the benchmark database while this standalone process runs the evaluation.
@@ -41,7 +41,10 @@ def benchmark_corpus():
         try:
             store = vector_store.VectorStore()
             chunks = []
-            for path in sorted((DIRECTORY / "corpus").glob("*.txt")):
+            paths = sorted((DIRECTORY / "corpus").glob("*.txt"))
+            if held_out:
+                paths += sorted((DIRECTORY / "held_out_corpus").glob("*.txt"))
+            for path in paths:
                 pages = [
                     {"text": text.strip(), "source": path.name, "page_number": index}
                     for index, text in enumerate(path.read_text(encoding="utf-8").strip().split("\n\n"), 1)
@@ -52,7 +55,8 @@ def benchmark_corpus():
                 [chunk["chunk_id"] for chunk in chunks], generate_embeddings(texts),
                 texts, [chunk["metadata"] for chunk in chunks],
             )
-            questions = json.loads((DIRECTORY / "retrieval_questions.json").read_text(encoding="utf-8"))
+            name = "held_out_questions.json" if held_out else "retrieval_questions.json"
+            questions = json.loads((DIRECTORY / name).read_text(encoding="utf-8"))
             for case in questions:
                 if None in passage_ranks(case["evidence"], chunks):
                     raise ValueError(f"Gold passage missing from corpus for {case['id']}")
@@ -123,7 +127,7 @@ def run_eval():
         "# Retrieval benchmark\n\n"
         "Four synthetic campus operations documents. All methods return five chunks. "
         "Every labeled passage must appear in the top five for complete evidence. "
-        "For no-answer questions, low confidence is a signal to abstain.\n\n"
+        "Low confidence is a UI hint. The no-answer row measures how often that hint appears.\n\n"
         f"{table}\n\n## Per-question results\n\n"
         "Cells show one rank per expected passage, or the confidence for no-answer cases.\n\n"
         f"{details}\n"

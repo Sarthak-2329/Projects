@@ -6,13 +6,53 @@ from sentence_transformers import CrossEncoder
 from app.services.hybrid_search import hybrid_query
 
 
-def enabled(name: str) -> bool:
-    return os.getenv(name, "false").strip().lower() in {"1", "true", "yes"}
+def enabled(name: str, default: str = "false") -> bool:
+    return os.getenv(name, default).strip().lower() in {"1", "true", "yes"}
 
 
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=2)
 def get_reranker(model_name: str) -> CrossEncoder:
     return CrossEncoder(model_name)
+
+
+def score_candidates(question, chunks, model_name):
+    if not chunks:
+        return []
+    model = get_reranker(model_name)
+    scores = model.predict([(question, chunk["text"]) for chunk in chunks], show_progress_bar=False)
+    return [{**chunk, "rerank_score": float(score)} for chunk, score in zip(chunks, scores)]
+
+
+def _normalize(scores):
+    low, high = min(scores), max(scores)
+    return [(score - low) / (high - low) if high > low else 0.0 for score in scores]
+
+
+def rank_candidates(chunks, top_k, blend=0.0, protected=()):
+    if not chunks:
+        return []
+    raw = [chunk["rerank_score"] for chunk in chunks]
+    scores = raw
+    if blend:
+        rrf = _normalize([chunk.get("rrf_score", 0.0) for chunk in chunks])
+        scores = [(1 - blend) * cross + blend * hybrid for cross, hybrid in zip(_normalize(raw), rrf)]
+    ranked = [chunks[index] for index in sorted(range(len(chunks)), key=scores.__getitem__, reverse=True)]
+    mandatory = [chunk for chunk in ranked if chunk["chunk_id"] in protected] if protected else []
+    remaining = top_k - len(mandatory)
+    chosen = []
+    for chunk in ranked:
+        if chunk in mandatory:
+            chosen.append(chunk)
+        elif remaining > 0:
+            chosen.append(chunk)
+            remaining -= 1
+    return chosen[:top_k]
+
+
+def candidate_pool(question, document_id, count, store, anchors):
+    chunks = hybrid_query(question, top_k=count, document_id=document_id, store=store)
+    present = {chunk["chunk_id"] for chunk in chunks}
+    return chunks + [chunk for chunk in anchors if chunk["chunk_id"] not in present]
 
 
 def retrieve(question: str, document_id: str | None, top_k: int, mode: str, store):
@@ -26,14 +66,15 @@ def retrieve(question: str, document_id: str | None, top_k: int, mode: str, stor
     if mode != "rerank":
         raise ValueError(f"Unknown retrieval mode: {mode}")
 
-    candidates = max(top_k, int(os.getenv("RAG_RERANK_CANDIDATES", "20")))
-    chunks = hybrid_query(question, top_k=candidates, document_id=document_id, store=store)
-    if not chunks:
-        return []
-    model = get_reranker(os.getenv("RAG_RERANK_MODEL", "cross-encoder/ms-marco-MiniLM-L6-v2"))
-    scores = model.predict([(question, chunk["text"]) for chunk in chunks], show_progress_bar=False)
-    ranked = [{**chunk, "rerank_score": float(score)} for chunk, score in zip(chunks, scores)]
-    return sorted(ranked, key=lambda chunk: chunk["rerank_score"], reverse=True)[:top_k]
+    candidates = max(top_k, int(os.getenv("RAG_RERANK_CANDIDATES", "30")))
+    keep = min(top_k, max(0, int(os.getenv("RAG_RERANK_KEEP_HYBRID", "0"))))
+    blend = float(os.getenv("RAG_RERANK_RRF_WEIGHT", "0"))
+    if not 0 <= blend <= 1:
+        raise ValueError("RAG_RERANK_RRF_WEIGHT must be between 0 and 1")
+    anchors = hybrid_query(question, top_k=top_k, document_id=document_id, store=store)[:keep] if keep else []
+    chunks = candidate_pool(question, document_id, candidates, store, anchors)
+    model = os.getenv("RAG_RERANK_MODEL", "cross-encoder/ms-marco-MiniLM-L6-v2")
+    return rank_candidates(score_candidates(question, chunks, model), top_k, blend, {c["chunk_id"] for c in anchors})
 
 
 def retrieval_confidence(chunks: list[dict]) -> str:

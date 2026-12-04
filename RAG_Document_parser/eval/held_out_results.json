@@ -1,0 +1,247 @@
+{
+  "chosen": [
+    "MiniLM",
+    30,
+    0.0,
+    0
+  ],
+  "answerable": 16,
+  "metrics": {
+    "Hybrid": [
+      12,
+      11
+    ],
+    "MiniLM / 30 / 0 / 0": [
+      15,
+      12
+    ]
+  },
+  "cases": {
+    "h1": {
+      "Hybrid": [
+        1
+      ],
+      "MiniLM / 30 / 0 / 0": [
+        1
+      ]
+    },
+    "h2": {
+      "Hybrid": [
+        null
+      ],
+      "MiniLM / 30 / 0 / 0": [
+        1
+      ]
+    },
+    "h3": {
+      "Hybrid": [
+        1
+      ],
+      "MiniLM / 30 / 0 / 0": [
+        1
+      ]
+    },
+    "h4": {
+      "Hybrid": [
+        1
+      ],
+      "MiniLM / 30 / 0 / 0": [
+        1
+      ]
+    },
+    "h5": {
+      "Hybrid": [
+        null,
+        null
+      ],
+      "MiniLM / 30 / 0 / 0": [
+        2,
+        2
+      ]
+    },
+    "h6": {
+      "Hybrid": [
+        1,
+        3
+      ],
+      "MiniLM / 30 / 0 / 0": [
+        1,
+        3
+      ]
+    },
+    "h9": {
+      "Hybrid": [
+        5
+      ],
+      "MiniLM / 30 / 0 / 0": [
+        1
+      ]
+    },
+    "h10": {
+      "Hybrid": [
+        3
+      ],
+      "MiniLM / 30 / 0 / 0": [
+        5
+      ]
+    },
+    "h11": {
+      "Hybrid": [
+        1
+      ],
+      "MiniLM / 30 / 0 / 0": [
+        1
+      ]
+    },
+    "h12": {
+      "Hybrid": [
+        1
+      ],
+      "MiniLM / 30 / 0 / 0": [
+        3
+      ]
+    },
+    "h13": {
+      "Hybrid": [
+        3,
+        1
+      ],
+      "MiniLM / 30 / 0 / 0": [
+        2,
+        1
+      ]
+    },
+    "h14": {
+      "Hybrid": [
+        1,
+        1
+      ],
+      "MiniLM / 30 / 0 / 0": [
+        1,
+        1
+      ]
+    },
+    "h15": {
+      "Hybrid": [
+        1,
+        3
+      ],
+      "MiniLM / 30 / 0 / 0": [
+        1,
+        2
+      ]
+    },
+    "h18": {
+      "Hybrid": [
+        null,
+        1
+      ],
+      "MiniLM / 30 / 0 / 0": [
+        2,
+        1
+      ]
+    },
+    "h19": {
+      "Hybrid": [
+        3,
+        null
+      ],
+      "MiniLM / 30 / 0 / 0": [
+        4,
+        null
+      ]
+    },
+    "h20": {
+      "Hybrid": [
+        2,
+        1
+      ],
+      "MiniLM / 30 / 0 / 0": [
+        2,
+        1
+      ]
+    }
+  },
+  "confidence": {
+    "h1": {
+      "Hybrid": "medium",
+      "MiniLM / 30 / 0 / 0": "medium"
+    },
+    "h2": {
+      "Hybrid": "high",
+      "MiniLM / 30 / 0 / 0": "medium"
+    },
+    "h3": {
+      "Hybrid": "medium",
+      "MiniLM / 30 / 0 / 0": "low"
+    },
+    "h4": {
+      "Hybrid": "high",
+      "MiniLM / 30 / 0 / 0": "medium"
+    },
+    "h5": {
+      "Hybrid": "high",
+      "MiniLM / 30 / 0 / 0": "low"
+    },
+    "h6": {
+      "Hybrid": "high",
+      "MiniLM / 30 / 0 / 0": "low"
+    },
+    "h7": {
+      "Hybrid": "high",
+      "MiniLM / 30 / 0 / 0": "medium"
+    },
+    "h8": {
+      "Hybrid": "medium",
+      "MiniLM / 30 / 0 / 0": "medium"
+    },
+    "h9": {
+      "Hybrid": "high",
+      "MiniLM / 30 / 0 / 0": "medium"
+    },
+    "h10": {
+      "Hybrid": "high",
+      "MiniLM / 30 / 0 / 0": "low"
+    },
+    "h11": {
+      "Hybrid": "high",
+      "MiniLM / 30 / 0 / 0": "low"
+    },
+    "h12": {
+      "Hybrid": "high",
+      "MiniLM / 30 / 0 / 0": "low"
+    },
+    "h13": {
+      "Hybrid": "high",
+      "MiniLM / 30 / 0 / 0": "medium"
+    },
+    "h14": {
+      "Hybrid": "high",
+      "MiniLM / 30 / 0 / 0": "medium"
+    },
+    "h15": {
+      "Hybrid": "high",
+      "MiniLM / 30 / 0 / 0": "medium"
+    },
+    "h16": {
+      "Hybrid": "high",
+      "MiniLM / 30 / 0 / 0": "medium"
+    },
+    "h17": {
+      "Hybrid": "high",
+      "MiniLM / 30 / 0 / 0": "high"
+    },
+    "h18": {
+      "Hybrid": "high",
+      "MiniLM / 30 / 0 / 0": "medium"
+    },
+    "h19": {
+      "Hybrid": "high",
+      "MiniLM / 30 / 0 / 0": "medium"
+    },
+    "h20": {
+      "Hybrid": "high",
+      "MiniLM / 30 / 0 / 0": "medium"
+    }
+  }
+}

@@ -1,0 +1,162 @@
+[
+  {
+    "id": "h1",
+    "type": "paraphrase",
+    "question": "With no electricity at the ferry terminal, give a landmark where someone already waiting outside should go.",
+    "evidence": [
+      "gather beside the yellow tide gauge"
+    ]
+  },
+  {
+    "id": "h2",
+    "type": "exact_id",
+    "question": "What does HF-7Q say needs to go underfoot before passengers can use the lane again?",
+    "evidence": [
+      "Install serrated rubber tiles before reopening"
+    ]
+  },
+  {
+    "id": "h3",
+    "type": "paraphrase",
+    "question": "A mechanic has two acoustic treatments on hand. Which one is meant for a noisy pump casing?",
+    "evidence": [
+      "pump housings with mineral wool sleeves"
+    ]
+  },
+  {
+    "id": "h4",
+    "type": "paraphrase",
+    "question": "Who has the final say when a passenger needs a mobility transfer during disrupted service?",
+    "evidence": [
+      "duty harbormaster can approve a wheelchair transfer"
+    ]
+  },
+  {
+    "id": "h5",
+    "type": "multi_chunk",
+    "question": "Write one line for the ferry notice giving the earliest weekday departure and the channel used for a grid failure.",
+    "evidence": [
+      "timetable starts at 06:40 on weekdays",
+      "electrical cancellation is posted on the information board"
+    ]
+  },
+  {
+    "id": "h6",
+    "type": "multi_chunk",
+    "question": "How much ordinary generator runtime is available, and where should passengers gather while service is interrupted?",
+    "evidence": [
+      "three hours of fuel under a normal load",
+      "gather beside the yellow tide gauge"
+    ]
+  },
+  {
+    "id": "h7",
+    "type": "no_answer",
+    "question": "How many passengers fit in the ferry's standby launch?",
+    "evidence": []
+  },
+  {
+    "id": "h8",
+    "type": "no_answer",
+    "question": "Which pump model was fitted with the noise treatment?",
+    "evidence": []
+  },
+  {
+    "id": "h9",
+    "type": "exact_id",
+    "question": "For QJ-440, name the component that now senses moisture.",
+    "evidence": [
+      "replaced with a capacitive probe"
+    ]
+  },
+  {
+    "id": "h10",
+    "type": "paraphrase",
+    "question": "I need to reattach the metal plaque so it can be removed later. What adhesive is specified?",
+    "evidence": [
+      "brass label using reversible starch paste"
+    ]
+  },
+  {
+    "id": "h11",
+    "type": "paraphrase",
+    "question": "Which role can waive the museum's usual restriction on members of the public coming in?",
+    "evidence": [
+      "Temporary public access can be authorized by the registrar on duty"
+    ]
+  },
+  {
+    "id": "h12",
+    "type": "paraphrase",
+    "question": "Which textile was placed inside an instrument housing to stop the humming?",
+    "evidence": [
+      "buzz in the sensor case was reduced with a layer of woven jute"
+    ]
+  },
+  {
+    "id": "h13",
+    "type": "multi_chunk",
+    "question": "Complete a museum loan checklist with the wrapping material and the adhesive to use on a loose brass label.",
+    "evidence": [
+      "wrapped in undyed cotton",
+      "brass label using reversible starch paste"
+    ]
+  },
+  {
+    "id": "h14",
+    "type": "multi_chunk",
+    "question": "For closing the gallery, where does the final reading go if the desk can't be opened, and who writes it down?",
+    "evidence": [
+      "closing lead records the last room temperature",
+      "slate beside the east door"
+    ]
+  },
+  {
+    "id": "h15",
+    "type": "multi_chunk",
+    "question": "Prepare a crate handling note with the maximum load for the blue cart and the new moisture sensor.",
+    "evidence": [
+      "blue cart is rated for ninety kilograms",
+      "replaced with a capacitive probe"
+    ]
+  },
+  {
+    "id": "h16",
+    "type": "no_answer",
+    "question": "What humidity percentage causes the lending crate to warn staff?",
+    "evidence": []
+  },
+  {
+    "id": "h17",
+    "type": "no_answer",
+    "question": "What is the weight limit of the copper trolley?",
+    "evidence": []
+  },
+  {
+    "id": "h18",
+    "type": "multi_chunk",
+    "question": "At Alder, pair the backup panel's ready-state color with the name of the temporary waiver signatory.",
+    "evidence": [
+      "pale green lamp on the Alder reserve panel",
+      "waiver must be signed by Mira Solano"
+    ]
+  },
+  {
+    "id": "h19",
+    "type": "multi_chunk",
+    "question": "Give the routine annual review schedules for the upland archives campus and the coastal storage campus.",
+    "evidence": [
+      "Birch conducts its annual continuity review on the first Friday of November",
+      "Dogwood conducts its annual continuity review on the third Wednesday of February"
+    ]
+  },
+  {
+    "id": "h20",
+    "type": "exact_id",
+    "question": "A requisition lists VX-741 and VX-417. Which two colors should the clerk retrieve?",
+    "evidence": [
+      "VX-741 identifies the black locking clip",
+      "VX-417 identifies the purple locking clip"
+    ]
+  }
+]
