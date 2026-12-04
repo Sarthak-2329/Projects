@@ -174,7 +174,7 @@ def reciprocal_rank_fusion(
 # 4. Full corpus fetcher (needed by BM25, which requires all chunks)
 # ---------------------------------------------------------------------------
 
-def _get_all_chunks(document_id: Optional[str] = None) -> List[Dict[str, Any]]:
+def _get_all_chunks(document_id: Optional[str] = None, *, store=None) -> List[Dict[str, Any]]:
     """
     Fetch every chunk from ChromaDB (optionally filtered by document_id).
 
@@ -183,7 +183,7 @@ def _get_all_chunks(document_id: Optional[str] = None) -> List[Dict[str, Any]]:
 
     Returns an empty list if the collection is empty.
     """
-    collection = _vector_store.collection
+    collection = (store if store is not None else _vector_store).collection
     if collection.count() == 0:
         return []
 
@@ -219,7 +219,9 @@ def hybrid_query(
     question: str,
     top_k: int = 5,
     document_id: Optional[str] = None,
-    rrf_k: int = 60
+    rrf_k: int = 60,
+    *,
+    store=None,
 ) -> List[Dict[str, Any]]:
     """
     Full hybrid retrieval pipeline:
@@ -244,7 +246,8 @@ def hybrid_query(
     """
     # --- Step 1: Vector search ---
     question_embedding = generate_embeddings([question])[0]
-    vector_results = _vector_store.query_chunks(
+    store = store if store is not None else _vector_store
+    vector_results = store.query_chunks(
         query_embedding=question_embedding,
         top_k=top_k * 2,
         document_id=document_id,
@@ -256,7 +259,7 @@ def hybrid_query(
 
     # --- Step 2: BM25 search ---
     # Build the BM25 corpus from all stored chunks (scoped to document_id if set).
-    all_chunks = _get_all_chunks(document_id=document_id)
+    all_chunks = _get_all_chunks(document_id=document_id, store=store)
     if not all_chunks:
         # Fall back to pure vector results.
         return vector_results[:top_k]

@@ -1,6 +1,6 @@
 from fastapi import APIRouter, UploadFile, File, HTTPException
-from pydantic import BaseModel
-from typing import List, Dict, Any, Optional
+from pydantic import BaseModel, Field
+from typing import List, Literal, Optional
 from app.services.ingestion import ingest_pdf
 from app.services.ingestion import vector_store
 from app.services.query import run_query
@@ -12,9 +12,15 @@ router = APIRouter()
 # Pydantic models for the /query endpoint
 # ---------------------------------------------------------------------------
 
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=8000)
+
+
 class QueryRequest(BaseModel):
     question: str
     document_id: Optional[str] = None
+    history: list[ChatMessage] = Field(default_factory=list, max_length=20)
 
 
 class Citation(BaseModel):
@@ -27,6 +33,7 @@ class Citation(BaseModel):
 class QueryResponse(BaseModel):
     answer: str
     citations: List[Citation]
+    confidence: Literal["low", "medium", "high"]
 
 
 # ---------------------------------------------------------------------------
@@ -74,7 +81,8 @@ def query_document(request: QueryRequest):
     try:
         result = run_query(
             question=request.question,
-            document_id=request.document_id
+            document_id=request.document_id,
+            history=[message.model_dump() for message in request.history],
         )
         return result
     except Exception as e:

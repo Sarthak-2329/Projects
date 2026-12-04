@@ -6,9 +6,9 @@ from typing import List, Dict, Any, Optional
 CHROMA_DATA_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "data", "chroma_db")
 
 class VectorStore:
-    def __init__(self, collection_name: str = "documents"):
+    def __init__(self, collection_name: str = "documents", *, data_path: str | None = None):
         # Initialize the persistent client
-        self.client = chromadb.PersistentClient(path=CHROMA_DATA_PATH)
+        self.client = chromadb.PersistentClient(path=data_path if data_path is not None else CHROMA_DATA_PATH)
         self.collection_name = collection_name
         self._collection = None
 

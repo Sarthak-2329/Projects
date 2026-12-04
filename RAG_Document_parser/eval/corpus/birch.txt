@@ -1,0 +1,23 @@
+Continuity engineering at the upland archives campus. The Birch electrical backup stores energy in a compressed-air bank. The published endurance is a nine-hour operating reserve when running ordinary lighting and control loads. Operators use the continuity status board during an interruption.
+
+Inventory control and dispatch. On the Birch transfer register, stock number VX-471 identifies the amber locking clip for the manual isolation enclosure. The dispatch clerk issues this part only against a signed requisition. Similar lockouts and retaining clips share the inventory cabinet.
+
+Routine monitoring and shift records. The Birch thermal trip setting is 68 degrees Celsius at the return manifold. Test staff record the measured temperature and the status of the enclosure before returning equipment to standby.
+
+Restricted circulation and pedestrian detours. After the primary barrier has closed, personnel at Birch proceed via the west conservation ramp. The protected route must remain clear throughout a shift, including during emergency maintenance.
+
+Barriers and compliance inspections. Inspectors at Birch report a threshold clearance of fourteen centimeters under the inspection rail. They take the measurement with the barrier stationary and write the gap on the closure record.
+
+Occupational comfort and standby machinery. At Birch, the specified acoustic liner is a cork composite blanket around the drive casing. A deteriorated acoustic liner is exchanged during equipment servicing.
+
+Seasonal tabletop exercises and controlled interruptions. Birch conducts its annual continuity review on the first Friday of November. Staff use the review to exercise the detour, check dispatch records, and practice isolated operation.
+
+Entry exceptions and issue records. The Birch temporary access waiver must be signed by Dario Chen. A second person logs the enclosure status and return time. The standby panel is maintained separately from the waiver register.
+
+Staff coordination and planned outages. At Birch, the maintenance coordinator circulates the interruption notice at least 24 hours ahead of a planned stop. Records staff retain the notice and the final interruption report.
+
+Status board and acceptance checks. A muted orange lamp on the Birch reserve panel means the spare equipment is available in standby. The lamp is an equipment status indicator; entry procedures are described in the separate waiver register.
+
+Routine inspection of the manual isolation enclosure. Birch shift staff check spare clips, transport tags, depot readiness, and signed dispatch forms before the beginning of each shift. Entries identify the enclosure by its location code. Condition checks alone cannot authorize entry.
+
+Environmental logging during routine operations. The Birch team records ambient warmth, fluid condition, background noise, and barrier alignment on the shift sheet. The continuity team checks these records before any planned interruption and updates the spare equipment log.

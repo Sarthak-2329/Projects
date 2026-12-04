@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import CitationList from "./CitationList";
+import { buildQueryRequest } from "../query-request.mjs";
 
 /**
  * Detect "I don't know" responses from the LLM.
@@ -44,18 +45,15 @@ export default function ChatView({ activeDocumentId }) {
     e.preventDefault();
     const question = input.trim();
     if (!question || loading) return;
+    const body = buildQueryRequest(question, activeDocumentId, messages);
+    const scope = body.document_id;
 
     // Add the user's question to the message list immediately.
-    setMessages((prev) => [...prev, { type: "question", text: question }]);
+    setMessages((prev) => [...prev, { type: "question", text: question, scope }]);
     setInput("");
     setLoading(true);
 
     try {
-      const body = { question };
-      if (activeDocumentId) {
-        body.document_id = activeDocumentId;
-      }
-
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/query`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -75,6 +73,7 @@ export default function ChatView({ activeDocumentId }) {
         {
           type: "answer",
           text: data.answer,
+          scope,
           citations: data.citations || [],
           isIDK: idk,
         },

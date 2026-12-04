@@ -19,6 +19,7 @@ env/
 /data/chroma_db/
 /data/uploads/
 /uploads/
+/eval/live_answer_results.json
 
 # Environment variables — never commit real keys
 .env

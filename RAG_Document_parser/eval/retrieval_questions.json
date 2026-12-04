@@ -1,0 +1,522 @@
+[
+  {
+    "id": "q01",
+    "type": "paraphrase",
+    "question": "What stores motion to keep the lights on when the grid dies at Alder?",
+    "evidence": [
+      "stores energy in a flywheel array"
+    ],
+    "answer_keywords": [
+      "flywheel array"
+    ]
+  },
+  {
+    "id": "q02",
+    "type": "paraphrase",
+    "question": "At Alder, where should someone on foot descend after the protective barrier comes down?",
+    "evidence": [
+      "proceed via the north utility stair"
+    ],
+    "answer_keywords": [
+      "north utility stair"
+    ]
+  },
+  {
+    "id": "q03",
+    "type": "paraphrase",
+    "question": "What material quiets the humming equipment at Alder?",
+    "evidence": [
+      "acoustic liner is a melamine foam blanket"
+    ],
+    "answer_keywords": [
+      "melamine foam blanket"
+    ]
+  },
+  {
+    "id": "q04",
+    "type": "paraphrase",
+    "question": "Which person can let someone in without the usual clearance at Alder?",
+    "evidence": [
+      "waiver must be signed by Mira Solano"
+    ],
+    "answer_keywords": [
+      "Mira Solano"
+    ]
+  },
+  {
+    "id": "q05",
+    "type": "paraphrase",
+    "question": "What color shows the backup apparatus is standing by at Alder?",
+    "evidence": [
+      "A pale green lamp on the Alder reserve panel"
+    ],
+    "answer_keywords": [
+      "pale green"
+    ]
+  },
+  {
+    "id": "q06",
+    "type": "exact_id",
+    "question": "What item should a technician bring back for VX-417?",
+    "evidence": [
+      "stock number VX-417 identifies the purple locking clip"
+    ],
+    "answer_keywords": [
+      "purple locking clip"
+    ]
+  },
+  {
+    "id": "q07",
+    "type": "exact_id",
+    "question": "Which stock number identifies the purple locking clip at Alder?",
+    "evidence": [
+      "stock number VX-417 identifies the purple locking clip"
+    ],
+    "answer_keywords": [
+      "VX-417"
+    ]
+  },
+  {
+    "id": "q08",
+    "type": "multi_chunk",
+    "question": "How long can Alder keep ordinary loads running without the grid, and how far ahead must a planned outage be announced?",
+    "evidence": [
+      "published endurance is a six-hour operating reserve",
+      "notice at least 18 hours ahead"
+    ],
+    "answer_keywords": [
+      "six",
+      "18 hours"
+    ]
+  },
+  {
+    "id": "q09",
+    "type": "multi_chunk",
+    "question": "For Alder, what is the thermal trip point and how much space should the inspector measure under the rail?",
+    "evidence": [
+      "thermal trip setting is 72 degrees Celsius",
+      "threshold clearance of eleven centimeters"
+    ],
+    "answer_keywords": [
+      "72 degrees Celsius",
+      "eleven centimeters"
+    ]
+  },
+  {
+    "id": "q10",
+    "type": "multi_chunk",
+    "question": "When is the Alder annual drill and who can sign an exception allowing entry?",
+    "evidence": [
+      "annual continuity review on the second Tuesday of October",
+      "waiver must be signed by Mira Solano"
+    ],
+    "answer_keywords": [
+      "second Tuesday of October",
+      "Mira Solano"
+    ]
+  },
+  {
+    "id": "q11",
+    "type": "no_answer",
+    "question": "What tensile load will Alder's barrier withstand?",
+    "evidence": [],
+    "answer_keywords": []
+  },
+  {
+    "id": "q12",
+    "type": "no_answer",
+    "question": "How long does an Alder temporary access waiver remain valid after it is signed?",
+    "evidence": [],
+    "answer_keywords": []
+  },
+  {
+    "id": "q13",
+    "type": "paraphrase",
+    "question": "What holds potential energy in pressurized gas at Birch when electricity fails?",
+    "evidence": [
+      "stores energy in a compressed-air bank"
+    ],
+    "answer_keywords": [
+      "compressed-air bank"
+    ]
+  },
+  {
+    "id": "q14",
+    "type": "paraphrase",
+    "question": "What's the walkable alternate way down after Birch secures the usual route?",
+    "evidence": [
+      "proceed via the west conservation ramp"
+    ],
+    "answer_keywords": [
+      "west conservation ramp"
+    ]
+  },
+  {
+    "id": "q15",
+    "type": "paraphrase",
+    "question": "What material muffles the machinery at Birch?",
+    "evidence": [
+      "acoustic liner is a cork composite blanket"
+    ],
+    "answer_keywords": [
+      "cork composite blanket"
+    ]
+  },
+  {
+    "id": "q16",
+    "type": "paraphrase",
+    "question": "At Birch, whose sign-off can waive the normal access prohibition?",
+    "evidence": [
+      "waiver must be signed by Dario Chen"
+    ],
+    "answer_keywords": [
+      "Dario Chen"
+    ]
+  },
+  {
+    "id": "q17",
+    "type": "paraphrase",
+    "question": "What hue means the spare machine is ready at Birch?",
+    "evidence": [
+      "A muted orange lamp on the Birch reserve panel"
+    ],
+    "answer_keywords": [
+      "muted orange"
+    ]
+  },
+  {
+    "id": "q18",
+    "type": "exact_id",
+    "question": "What item should a technician bring back for VX-471?",
+    "evidence": [
+      "stock number VX-471 identifies the amber locking clip"
+    ],
+    "answer_keywords": [
+      "amber locking clip"
+    ]
+  },
+  {
+    "id": "q19",
+    "type": "exact_id",
+    "question": "Which stock number identifies the amber locking clip at Birch?",
+    "evidence": [
+      "stock number VX-471 identifies the amber locking clip"
+    ],
+    "answer_keywords": [
+      "VX-471"
+    ]
+  },
+  {
+    "id": "q20",
+    "type": "multi_chunk",
+    "question": "How long can Birch keep ordinary loads running without the grid, and how far ahead must a planned outage be announced?",
+    "evidence": [
+      "published endurance is a nine-hour operating reserve",
+      "notice at least 24 hours ahead"
+    ],
+    "answer_keywords": [
+      "nine",
+      "24 hours"
+    ]
+  },
+  {
+    "id": "q21",
+    "type": "multi_chunk",
+    "question": "For Birch, what is the thermal trip point and how much space should the inspector measure under the rail?",
+    "evidence": [
+      "thermal trip setting is 68 degrees Celsius",
+      "threshold clearance of fourteen centimeters"
+    ],
+    "answer_keywords": [
+      "68 degrees Celsius",
+      "fourteen centimeters"
+    ]
+  },
+  {
+    "id": "q22",
+    "type": "multi_chunk",
+    "question": "When is the Birch annual drill and who can sign an exception allowing entry?",
+    "evidence": [
+      "annual continuity review on the first Friday of November",
+      "waiver must be signed by Dario Chen"
+    ],
+    "answer_keywords": [
+      "first Friday of November",
+      "Dario Chen"
+    ]
+  },
+  {
+    "id": "q23",
+    "type": "no_answer",
+    "question": "At what depth is Birch's compressed-air bank buried?",
+    "evidence": [],
+    "answer_keywords": []
+  },
+  {
+    "id": "q24",
+    "type": "no_answer",
+    "question": "What noise reduction in decibels does Birch require of its muffling material?",
+    "evidence": [],
+    "answer_keywords": []
+  },
+  {
+    "id": "q25",
+    "type": "paraphrase",
+    "question": "Which chemistry lets Cedar keep operating during a blackout?",
+    "evidence": [
+      "stores energy in a lithium-titanate rack"
+    ],
+    "answer_keywords": [
+      "lithium-titanate rack"
+    ]
+  },
+  {
+    "id": "q26",
+    "type": "paraphrase",
+    "question": "Where can a pedestrian cross after Cedar seals the regular approach?",
+    "evidence": [
+      "proceed via the east loading catwalk"
+    ],
+    "answer_keywords": [
+      "east loading catwalk"
+    ]
+  },
+  {
+    "id": "q27",
+    "type": "paraphrase",
+    "question": "What fibrous padding absorbs sound around Cedar's equipment?",
+    "evidence": [
+      "acoustic liner is a wool felt blanket"
+    ],
+    "answer_keywords": [
+      "wool felt blanket"
+    ]
+  },
+  {
+    "id": "q28",
+    "type": "paraphrase",
+    "question": "Who can make an exception to Cedar's restriction on entry?",
+    "evidence": [
+      "waiver must be signed by Ina Okafor"
+    ],
+    "answer_keywords": [
+      "Ina Okafor"
+    ]
+  },
+  {
+    "id": "q29",
+    "type": "paraphrase",
+    "question": "Which light means the spare system is waiting to be used at Cedar?",
+    "evidence": [
+      "A bright white lamp on the Cedar reserve panel"
+    ],
+    "answer_keywords": [
+      "bright white"
+    ]
+  },
+  {
+    "id": "q30",
+    "type": "exact_id",
+    "question": "What item should a technician bring back for VX-714?",
+    "evidence": [
+      "stock number VX-714 identifies the silver locking clip"
+    ],
+    "answer_keywords": [
+      "silver locking clip"
+    ]
+  },
+  {
+    "id": "q31",
+    "type": "exact_id",
+    "question": "Which stock number identifies the silver locking clip at Cedar?",
+    "evidence": [
+      "stock number VX-714 identifies the silver locking clip"
+    ],
+    "answer_keywords": [
+      "VX-714"
+    ]
+  },
+  {
+    "id": "q32",
+    "type": "multi_chunk",
+    "question": "How long can Cedar keep ordinary loads running without the grid, and how far ahead must a planned outage be announced?",
+    "evidence": [
+      "published endurance is a four-hour operating reserve",
+      "notice at least 12 hours ahead"
+    ],
+    "answer_keywords": [
+      "four",
+      "12 hours"
+    ]
+  },
+  {
+    "id": "q33",
+    "type": "multi_chunk",
+    "question": "For Cedar, what is the thermal trip point and how much space should the inspector measure under the rail?",
+    "evidence": [
+      "thermal trip setting is 77 degrees Celsius",
+      "threshold clearance of nine centimeters"
+    ],
+    "answer_keywords": [
+      "77 degrees Celsius",
+      "nine centimeters"
+    ]
+  },
+  {
+    "id": "q34",
+    "type": "multi_chunk",
+    "question": "When is the Cedar annual drill and who can sign an exception allowing entry?",
+    "evidence": [
+      "annual continuity review on the last Monday of September",
+      "waiver must be signed by Ina Okafor"
+    ],
+    "answer_keywords": [
+      "last Monday of September",
+      "Ina Okafor"
+    ]
+  },
+  {
+    "id": "q35",
+    "type": "no_answer",
+    "question": "What voltage does Cedar's cell rack deliver to the switchgear?",
+    "evidence": [],
+    "answer_keywords": []
+  },
+  {
+    "id": "q36",
+    "type": "no_answer",
+    "question": "What was the date of Cedar's last completed scheduled review?",
+    "evidence": [],
+    "answer_keywords": []
+  },
+  {
+    "id": "q37",
+    "type": "paraphrase",
+    "question": "What stores energy in pressurized liquid for Dogwood during a blackout?",
+    "evidence": [
+      "stores energy in a hydraulic accumulator"
+    ],
+    "answer_keywords": [
+      "hydraulic accumulator"
+    ]
+  },
+  {
+    "id": "q38",
+    "type": "paraphrase",
+    "question": "Which way can walkers get through once Dogwood bars the normal approach?",
+    "evidence": [
+      "proceed via the south service bridge"
+    ],
+    "answer_keywords": [
+      "south service bridge"
+    ]
+  },
+  {
+    "id": "q39",
+    "type": "paraphrase",
+    "question": "What repurposed fabric keeps Dogwood's machinery quieter?",
+    "evidence": [
+      "acoustic liner is a recycled denim blanket"
+    ],
+    "answer_keywords": [
+      "recycled denim blanket"
+    ]
+  },
+  {
+    "id": "q40",
+    "type": "paraphrase",
+    "question": "Who at Dogwood can set aside the normal entry restriction?",
+    "evidence": [
+      "waiver must be signed by Ravi Das"
+    ],
+    "answer_keywords": [
+      "Ravi Das"
+    ]
+  },
+  {
+    "id": "q41",
+    "type": "paraphrase",
+    "question": "Which visible indication shows reserve equipment waiting to take over at Dogwood?",
+    "evidence": [
+      "A steady blue lamp on the Dogwood reserve panel"
+    ],
+    "answer_keywords": [
+      "steady blue"
+    ]
+  },
+  {
+    "id": "q42",
+    "type": "exact_id",
+    "question": "What item should a technician bring back for VX-741?",
+    "evidence": [
+      "stock number VX-741 identifies the black locking clip"
+    ],
+    "answer_keywords": [
+      "black locking clip"
+    ]
+  },
+  {
+    "id": "q43",
+    "type": "exact_id",
+    "question": "Which stock number identifies the black locking clip at Dogwood?",
+    "evidence": [
+      "stock number VX-741 identifies the black locking clip"
+    ],
+    "answer_keywords": [
+      "VX-741"
+    ]
+  },
+  {
+    "id": "q44",
+    "type": "multi_chunk",
+    "question": "How long can Dogwood keep ordinary loads running without the grid, and how far ahead must a planned outage be announced?",
+    "evidence": [
+      "published endurance is a eight-hour operating reserve",
+      "notice at least 30 hours ahead"
+    ],
+    "answer_keywords": [
+      "eight",
+      "30 hours"
+    ]
+  },
+  {
+    "id": "q45",
+    "type": "multi_chunk",
+    "question": "For Dogwood, what is the thermal trip point and how much space should the inspector measure under the rail?",
+    "evidence": [
+      "thermal trip setting is 64 degrees Celsius",
+      "threshold clearance of sixteen centimeters"
+    ],
+    "answer_keywords": [
+      "64 degrees Celsius",
+      "sixteen centimeters"
+    ]
+  },
+  {
+    "id": "q46",
+    "type": "multi_chunk",
+    "question": "When is the Dogwood annual drill and who can sign an exception allowing entry?",
+    "evidence": [
+      "annual continuity review on the third Wednesday of February",
+      "waiver must be signed by Ravi Das"
+    ],
+    "answer_keywords": [
+      "third Wednesday of February",
+      "Ravi Das"
+    ]
+  },
+  {
+    "id": "q47",
+    "type": "no_answer",
+    "question": "How much hydraulic fluid does Dogwood need for a full refill?",
+    "evidence": [],
+    "answer_keywords": []
+  },
+  {
+    "id": "q48",
+    "type": "no_answer",
+    "question": "What radio frequency should a Dogwood worker use to reach Ravi Das?",
+    "evidence": [],
+    "answer_keywords": []
+  }
+]

@@ -77,23 +77,21 @@ Both ranked lists are merged with **Reciprocal Rank Fusion** (`score = Σ 1/(k +
 
 ## Evaluation Results
 
-Results from running the [20-question eval harness](eval/eval_dataset.json) against the deployed backend with `rag_sample.pdf` ingested.
+The retrieval benchmark uses 48 questions across four synthetic campus operations documents with overlapping vocabulary. A question has complete evidence when all expected passages appear in the five retrieved chunks. No-answer cases measure the low-confidence signal separately.
 
 <!-- EVAL_RESULTS_TABLE_START -->
 
-| Metric | Score |
-|--------|-------|
-| **Overall pass rate** | **20/20 (100%)** |
-| Retrieval accuracy | 20/20 |
-| Answer quality | 20/20 |
+| Metric | Vector only | Hybrid | Hybrid + rerank |
+| --- | ---: | ---: | ---: |
+| Complete evidence at 5 | 35/40 | 40/40 | 37/40 |
+| First passage at rank 1 | 37/40 | 28/40 | 37/40 |
+| Paraphrase complete at 5 | 20/20 | 20/20 | 17/20 |
+| Exact ID complete at 5 | 8/8 | 8/8 | 8/8 |
+| Multi-chunk complete at 5 | 7/12 | 12/12 | 12/12 |
+| No-answer flagged low | 0/8 | 0/8 | 3/8 |
+| Answerable flagged low | 0/40 | 0/40 | 3/40 |
 
-| Type | Questions | Pass | Retrieval ✓ | Answer ✓ |
-|------|-----------|------|-------------|----------|
-| factual | 12 | 12 | 12 | 12 |
-| keyword | 5 | 5 | 5 | 5 |
-| no_answer | 3 | 3 | 3 | 3 |
-
-See [`eval/eval_results.md`](eval/eval_results.md) for the full per-question breakdown.
+Vector search found the Birch acoustic liner (`q15`) first, hybrid placed it third, and reranking dropped it from the top five. Hybrid found both passages for the Cedar annual drill and entry waiver (`q34`), while vector search missed the review passage. Reranking moved the VX-714 lookup (`q30`) from rank four in hybrid to rank one. All methods rated the missing duration of Alder's signed waiver (`q12`) high confidence. See the [per-question ranks](eval/retrieval_results.md).
 <!-- EVAL_RESULTS_TABLE_END -->
 
 ---
@@ -160,17 +158,24 @@ Open `http://localhost:3000`.
 ```bash
 pytest tests/ -v                        # all tests (no API key required)
 pytest tests/test_hybrid_search.py -v -s  # hybrid search tests with verbose output
+node --test frontend/query-request.test.mjs
 ```
 
 ### 7. Run the evaluation harness
 
-With the backend running:
+Run from the project root. The retrieval benchmark builds a temporary index, uses local models, and requires no LLM key. The first run may download model weights from Hugging Face.
 
 ```bash
 python eval/run_eval.py
 ```
 
-Produces `eval/eval_results.json` and `eval/eval_results.md`.
+Outputs are `eval/retrieval_results.json` and `eval/retrieval_results.md`. For live answers, configure a provider in the shell and explicitly allow it to receive the synthetic passages and questions:
+
+```bash
+python -m eval.run_live_answer_eval --allow-provider
+```
+
+The live script writes `eval/live_answer_results.json` with per-method keyword and refusal checks. The repository also includes the historical [single-PDF results](eval/eval_results.md).
 
 ---
 
@@ -236,6 +241,7 @@ curl -X POST http://127.0.0.1:8000/query \
 ```json
 {
   "answer": "Mount Everest was first summited by Edmund Hillary and Tenzing Norgay on May 29, 1953 [1].",
+  "confidence": "high",
   "citations": [
     {
       "chunk_text": "Its peak stands at 8,848 metres... first summited by Edmund Hillary and Tenzing Norgay...",
@@ -248,6 +254,18 @@ curl -X POST http://127.0.0.1:8000/query \
 ```
 
 Omit `document_id` or pass `null` to search across all ingested documents. Any string, including an empty string, is an exact document filter. If no document matches, the query returns the standard no-answer response with no citations.
+
+The request can include `history`, an array of up to 20 prior messages in chronological order. Each item has a `role` of `user` or `assistant` and a `content` string of up to 8,000 characters. The backend rewrites follow-ups for retrieval and answering. The frontend displays the original question. The response adds `confidence` (`low`, `medium`, or `high`) alongside `answer` and `citations`.
+
+| Environment variable | Default | Purpose |
+| --- | --- | --- |
+| `RAG_RERANK_ENABLED` | `false` | Reorder hybrid candidates with a cross-encoder. |
+| `RAG_RERANK_MODEL` | `cross-encoder/ms-marco-MiniLM-L6-v2` | Model name or local path. |
+| `RAG_RERANK_CANDIDATES` | `20` | Number of candidates scored before retaining the top five. |
+| `RAG_HISTORY_MESSAGES` | `6` | Prior messages used for rewriting. Set to `0` to disable. |
+| `RAG_VECTOR_MEDIUM_MAX_DISTANCE` / `RAG_VECTOR_HIGH_MAX_DISTANCE` | `1.55` / `1.15` | Maximum squared L2 distance for each confidence level in vector and hybrid search. |
+| `RAG_RERANK_MEDIUM_MIN` / `RAG_RERANK_HIGH_MIN` | `-2.0` / `3.0` | Minimum cross-encoder score for each confidence level. Tune when changing models. |
+| `RAG_REFUSE_LOW_CONFIDENCE` | `false` | Return a no-answer response immediately at low confidence. By default the model is asked to answer only if passages provide direct support. |
 
 ---
 
@@ -269,13 +287,7 @@ See [`tests/test_hybrid_search.py::test_hybrid_favors_exact_keyword_over_pure_ve
 
 ### Evaluation Harness (Week 4)
 
-The eval harness in [`eval/run_eval.py`](eval/run_eval.py) tests two things independently:
-- **Retrieval accuracy**: did the correct page appear in the citations?
-- **Answer quality**: did the expected keywords appear in the answer?
-
-This separation matters: the retriever and LLM can fail independently. A good retriever + bad prompt construction would show high retrieval accuracy and low answer quality. The split diagnosis is actionable.
-
-The 20 questions span three types: easy factual (12), keyword-critical (4, where the exact term is the answer), and no-answer (4, where the context doesn't contain the answer and the system must refuse to fabricate). No-answer accuracy is the most important quality metric — it proves the system is grounded.
+The retrieval benchmark matches normalized expected passages against chunk text. Multi-chunk questions require all labeled passages. The separate live eval uses the same cases and production answer prompt to score keyword coverage and refusals.
 
 ### Ingestion Pipeline (Week 1)
 
