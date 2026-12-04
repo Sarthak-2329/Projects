@@ -1,0 +1,62 @@
+name: RAG pytest and retrieval
+
+on:
+  push:
+    paths: ['RAG_Document_parser/**', '.github/workflows/rag-ci.yml']
+  pull_request:
+    paths: ['RAG_Document_parser/**', '.github/workflows/rag-ci.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: RAG_Document_parser
+    env:
+      HF_HOME: ${{ runner.temp }}/rag-hf
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      RAG_EMBEDDING_MODEL_REVISION: '1110a243fdf4706b3f48f1d95db1a4f5529b4d41'
+      RAG_RERANK_MODEL_REVISION: '233902d25c440f23af6f7d6e94d2946bac0bee0a'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      GEMINI_API_KEY: ''
+      OPENAI_API_KEY: ''
+      ANTHROPIC_API_KEY: ''
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: RAG_Document_parser/requirements.txt
+      - name: Cache public Hugging Face weights
+        id: hf-models
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.HF_HOME }}/hub
+          key: rag-hf-${{ runner.os }}-${{ env.RAG_EMBEDDING_MODEL_REVISION }}-${{ env.RAG_RERANK_MODEL_REVISION }}
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+          python -m pip install -r requirements.txt
+      - name: Prepare Hugging Face models on cache miss
+        if: steps.hf-models.outputs.cache-hit != 'true'
+        run: python -c "from app.services.embedding import get_model; from app.services.retrieval import get_reranker; get_model(); get_reranker('cross-encoder/ms-marco-MiniLM-L6-v2')"
+      - name: Pytest with mocked providers
+        env:
+          HF_HUB_OFFLINE: '1'
+        run: python -m pytest -q
+      - name: Offline retrieval and held-out regression gate
+        env:
+          HF_HUB_OFFLINE: '1'
+        run: |
+          python -m eval.run_eval
+          python -m eval.check_retrieval

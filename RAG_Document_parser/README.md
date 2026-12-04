@@ -1,74 +1,37 @@
 # Full-Stack RAG Document Parser
 
-A portfolio project demonstrating a production-grade Retrieval-Augmented Generation (RAG) pipeline, built end-to-end over four weeks. Upload PDFs, ask natural-language questions, and get grounded answers with exact citations — powered by **hybrid keyword + semantic search**, a fully evaluated pipeline, and a live deployed demo.
-
-**[🚀 Live Demo](https://your-app.vercel.app)** · **[📖 API Docs](https://your-service.onrender.com/docs)**
-
-> **Note:** The live demo is seeded with a sample document (world geography, space exploration, history, climate, biology) since the free hosting tier doesn't persist uploads across restarts. Upload your own PDFs and they'll be queryable immediately — until the next cold start.
-
----
+Upload PDF, DOCX, TXT, or Markdown files, then ask questions and get grounded answers with citations. The app runs locally or in Docker Compose.
 
 ## Architecture
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                     Next.js Frontend (Vercel)               │
-│   Upload PDF → Browse Docs → Ask Questions → Cite Sources   │
-└───────────────────────────┬─────────────────────────────────┘
-                            │  HTTP (CORS-enabled)
-┌───────────────────────────▼─────────────────────────────────┐
-│                   FastAPI Backend (Render)                   │
-│                                                             │
-│  POST /upload          POST /query         GET /documents   │
-│       │                     │                               │
-│  ┌────▼────────────┐  ┌─────▼──────────────────────────┐   │
-│  │ Ingestion        │  │ Hybrid Query Pipeline           │   │
-│  │ Pipeline         │  │                                 │   │
-│  │ PDF → Extract   │  │  Embed question                 │   │
-│  │     → Chunk     │  │  ├─ Vector search (ChromaDB)    │   │
-│  │     → Embed     │  │  └─ BM25 keyword search         │   │
-│  │     → Store     │  │       ↓                         │   │
-│  └────────┬────────┘  │  Reciprocal Rank Fusion (k=60)  │   │
-│           │           │       ↓                         │   │
-│  ┌────────▼────────────────── Top-K chunks              │   │
-│  │       ChromaDB (local persistent store)              │   │
-│  └──────────────────────────────────────────────────────┘   │
-│                            │                                 │
-│                    ┌───────▼────────┐                        │
-│                    │  LLM Answer    │                        │
-│                    │  Generation    │                        │
-│                    │  (Gemini /     │                        │
-│                    │   OpenAI /     │                        │
-│                    │   Anthropic)   │                        │
-│                    └───────┬────────┘                        │
-│                            │ Answer + Citations              │
-└────────────────────────────┼────────────────────────────────┘
-                             │
-                    JSON response with answer text
-                    + list of {filename, page, chunk_text}
+```mermaid
+flowchart LR
+    UI[Next.js browser UI] --> API[FastAPI single worker]
+    API --> Ingest[Upload validation and ingestion jobs]
+    Ingest --> Files[(Original file volume)]
+    Ingest --> DB[(Chroma vectors and document registry)]
+    API --> Query[Follow-up rewrite and scoped retrieval]
+    Query --> DB
+    Query --> Hybrid[Vector search and BM25 with RRF]
+    Hybrid --> Rerank[Optional MiniLM reranking]
+    Rerank --> LLM[Grounded generation through configured provider]
+    LLM --> API
 ```
 
-**Hybrid Search Detail:**
-Every query runs through two retrievers in parallel:
-1. **Vector search** — `all-MiniLM-L6-v2` embeddings → ChromaDB cosine similarity. Great for semantic paraphrases.
-2. **BM25 keyword search** — built on-the-fly from all stored chunks. Great for exact matches: proper nouns, version numbers, rare terms.
-
-Both ranked lists are merged with **Reciprocal Rank Fusion** (`score = Σ 1/(k + rank)`, k = 60). No manual score scaling needed — RRF is naturally scale-invariant.
-
----
+Ingestion hashes the original bytes, extracts text, and creates overlapping chunks. Retrieval combines Chroma's squared-L2 vector search with BM25 by reciprocal rank fusion. By default, MiniLM rescores 30 candidates and passes the best five to the LLM. FastAPI returns answers and citations as JSON or SSE.
 
 ## Tech Stack
 
 | Layer | Technology |
 |-------|-----------|
 | **Frontend** | Next.js 15 (App Router), React 19 |
-| **Backend** | FastAPI, Python 3.14 |
+| **Backend** | FastAPI, Python 3.12 |
 | **PDF parsing** | `pdfplumber` |
 | **Chunking** | Custom overlapping-window (500 chars, 50 overlap) |
 | **Embeddings** | `sentence-transformers` (`all-MiniLM-L6-v2`, 384-dim) |
 | **Vector DB** | ChromaDB (local persistent client) |
 | **Keyword search** | `rank-bm25` (BM25Okapi) |
-| **Retrieval** | Hybrid: BM25 + Vector via Reciprocal Rank Fusion |
+| **Retrieval** | BM25 and vector RRF with optional MiniLM reranking |
 | **LLM** | Provider-agnostic: Gemini, OpenAI, or Anthropic |
 | **Backend hosting** | Render (free tier, auto-seeded on cold start) |
 | **Frontend hosting** | Vercel |
@@ -111,14 +74,14 @@ Use `RAG_RERANK_ENABLED=false` on small hosts to select plain hybrid. Reproduce 
 
 ## Local Setup
 
-### 1. Clone and create virtual environment
+### 1. Install Python and Node dependencies
+
+From the project directory, use Python 3.12 and Node.js 22.
 
 ```bash
-git clone https://github.com/your-username/RAG_Document_parser.git
-cd RAG_Document_parser
-python3 -m venv venv
-source venv/bin/activate   # Windows: venv\Scripts\activate
-pip install -r requirements.txt
+python -m venv .venv
+source .venv/bin/activate   # PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
 ### 2. Configure an LLM provider
@@ -139,6 +102,7 @@ Override with `LLM_PROVIDER=gemini|openai|anthropic` to force a specific provide
 ### 3. (Optional) Seed with the sample document
 
 ```bash
+python scripts/generate_sample_pdf.py
 python scripts/seed_on_startup.py
 ```
 
@@ -147,7 +111,7 @@ This ingests `data/sample_documents/rag_sample.pdf` so you can query immediately
 ### 4. Start the backend
 
 ```bash
-uvicorn main:app --reload
+uvicorn main:app --host 127.0.0.1 --workers 1
 ```
 
 API at `http://127.0.0.1:8000` · Swagger UI at `http://127.0.0.1:8000/docs`
@@ -158,13 +122,14 @@ In a second terminal:
 
 ```bash
 cd frontend
-npm install   # first time only
+# Save NEXT_PUBLIC_API_URL=http://localhost:8000 in .env.local.
+npm ci
 npm run dev
 ```
 
 Open `http://localhost:3000`.
 
-> The frontend reads `frontend/.env.local`. Default is `http://localhost:8000`. Change `NEXT_PUBLIC_API_URL` to point at a different backend.
+`NEXT_PUBLIC_API_URL` is the browser-facing URL, so it must be reachable from the user's browser.
 
 ### 6. Run tests
 
@@ -180,6 +145,7 @@ Run from the project root. The retrieval benchmark builds a temporary index, use
 
 ```bash
 python eval/run_eval.py
+python -m eval.check_retrieval
 ```
 
 Outputs are `eval/retrieval_results.json` and `eval/retrieval_results.md`. For live answers, configure a provider in the shell and explicitly allow it to receive the synthetic passages and questions:
@@ -189,6 +155,22 @@ python -m eval.run_live_answer_eval --allow-provider
 ```
 
 The live script writes `eval/live_answer_results.json` with per-method keyword and refusal checks. It waits 12 seconds between attempts by default and retries HTTP 429 responses. Use `--interval` to match your provider's rate limit and `--resume` to continue from the same file after a quota reset. The repository also includes the historical [single-PDF results](eval/eval_results.md).
+
+## Run with Docker Compose
+
+Copy `.env.example` to `.env` if you need to configure a provider or change ports. Keep provider keys in your local `.env` or shell environment.
+
+```bash
+docker compose up --build --wait
+```
+
+Open `http://localhost:3000` for the UI and `http://localhost:8000/docs` for the API. Both containers run as non-root users and publish to loopback. The backend uses one Uvicorn worker. Named volumes hold Chroma, originals, and the Hugging Face model cache. The Compose stack starts with an empty library. Upload a document in the UI. A query that needs a model can download its weights on first use.
+
+Set `RAG_RERANK_ENABLED=false` in `.env` for CPU- or memory-constrained hosts. If you change the public API URL or web port, update `NEXT_PUBLIC_API_URL` or `CORS_ORIGINS` respectively and rebuild the frontend for API URL changes. Run `docker compose down` to stop the stack and retain the volumes. Adding `--volumes` deletes the stored data.
+
+## Continuous integration
+
+[GitHub Actions](../.github/workflows/rag-ci.yml) runs pytest with mocked providers, then the offline retrieval benchmark and held-out gate. It caches pinned public embedding and reranker weights and runs both checks with Hugging Face offline mode after restoring or populating the cache. CI needs no LLM credentials. The gate fails when a metric falls below its configured floor, with a one-case margin from the measured held-out results. [Thresholds](eval/retrieval_thresholds.json)
 
 ---
 
@@ -335,7 +317,7 @@ Pure semantic (vector) search uses embedding similarity. The embedding model (`a
 BM25 is the complementary tool: it scores documents by exact token matches using TF-IDF-like statistics. It reliably surfaces the chunk that contains every query token, even if the model can't understand what those tokens mean.
 
 #### Why Reciprocal Rank Fusion?
-The challenge with combining BM25 and vector search is that their scores live in entirely different numeric spaces (BM25 is unbounded; cosine distance is 0–2). Normalising and blending raw scores requires tuning. RRF sidesteps this entirely: it only uses *rank position*, not raw score. The formula `1/(k + rank)` gives each document a contribution based solely on where it appeared in each list. Documents that rank well in **both** lists accumulate the highest combined score.
+BM25 scores and vector distances use different scales. RRF combines them by rank position using `1/(k + rank)`. Documents that rank well in both lists receive the largest combined score.
 
 The standard `k = 60` is used (from Cormack, Clarke & Buettcher, SIGIR 2009). It means rank 1 contributes ~0.0164 and rank 20 contributes ~0.0125 — a gentle slope that rewards consistency across retrievers over excellence in one.
 
@@ -351,7 +333,7 @@ The retrieval benchmark matches normalized expected passages against chunk text.
 Hand-rolled chunking (500 characters, 50-character overlap) instead of a framework splitter. The overlap ensures context at a chunk boundary appears in both adjacent chunks — important because a chunk boundary might cut through a sentence mid-idea.
 
 #### Metadata Storage Strategy
-Every chunk stores `{source, page, chunk_index}` in ChromaDB. This enables:
+Every chunk stores `{source, page, chunk_index}` in ChromaDB. New documents also record a display filename and opaque storage key in the registry metadata. This enables:
 - Exact page citations in answers (verifiable by the user).
 - Scoped search: `document_id` parameter limits retrieval to a single file.
 - Future contextual retrieval: neighbours of a relevant chunk can be fetched by `chunk_index ± 1`.
@@ -359,7 +341,7 @@ Every chunk stores `{source, page, chunk_index}` in ChromaDB. This enables:
 ### Query Pipeline (Week 2)
 
 #### Provider-Agnostic LLM Wrapper
-`generate_answer(prompt) → str` is the only place that touches an LLM API. One env var change swaps the provider. Tests inject a deterministic callable via `set_generate_override()` — no API key needed to run the test suite.
+The LLM service handles provider selection, retries, fallback, and streaming. Tests inject deterministic responses via `set_generate_override()` or use mocked provider transports.
 
 #### Grounded Prompt Construction
 The system prompt instructs the LLM to: cite every claim with `[N]` references, answer only from the numbered context blocks, and say *"I don't know based on the provided context."* if the context is insufficient. This is verifiable — `parse_citations()` extracts `[N]` references and maps them back to exact chunk metadata, which is shown to the user.
@@ -367,17 +349,15 @@ The system prompt instructs the LLM to: cite every claim with `[N]` references, 
 ### Deployment (Week 4)
 
 #### Render Free Tier: Self-Healing Cold Starts
-Render's free web service has no persistent disk — the filesystem is reset on restart. ChromaDB's `PersistentClient` writes to disk, so it would be empty on every cold start. `scripts/seed_on_startup.py` solves this: it checks `collection.count()` and re-ingests `rag_sample.pdf` if empty. The seeding step runs in the `startCommand` before uvicorn, so the API is never alive with an empty DB.
+The optional Render configuration calls `scripts/seed_on_startup.py` before starting Uvicorn. Isolated storage on a host without a persistent disk is lost on restart. The script seeds an empty index when `rag_sample.pdf` is present.
 
 ---
 
 ## Known Limitations
 
-| Limitation | Impact | Why it's acceptable here |
-|------------|--------|--------------------------|
-| **No persistent disk on Render free tier** | Uploaded PDFs are lost on restart; only the seed document survives. | Solved by auto-seeding. Users can re-upload; noted prominently in the UI. |
-| **BM25 corpus built on every query** | O(N) memory + time at query time. Fine for hundreds of chunks; would need a persistent index for 10k+ chunks. | Demo scale only. A production system would cache the corpus or use Elasticsearch. |
-| **Keyword-only answer checking in eval** | Doesn't catch fluent paraphrases; may under-count correct answers. | A threshold-based keyword check is deterministic and repeatable without an LLM-as-judge dependency. |
-| **Single-node, no queue** | FastAPI runs on one worker; concurrent requests are serialized. | Fine for a demo. Production would add workers or move LLM calls to a task queue. |
-| **Render free tier sleeps after 15 min** | First request after sleep takes ~30s (spin-up + re-seeding). | Normal for free tier; noted in the demo page. |
-| **LLM API key in env var only** | Key must be manually set in Render dashboard; not checked into source. | Correct security practice for a demo. Production would use a secrets manager. |
+- The held-out benchmark is small and synthetic. Passage coverage measures retrieval, while keyword and refusal checks are separate proxies for live answer quality.
+- The backend requires one worker and one replica. Background jobs and rate limits reset on restart. The response cache is also process-local.
+- BM25 rebuilds a corpus at query time, so cost grows with the number of eligible chunks. Reranking adds CPU latency and memory.
+- Scanned PDFs require OCR before upload. DOCX and plain-text citations identify passages without PDF page rendering.
+- The app has no built-in authentication or tenant isolation. The Compose ports bind to loopback for local use.
+- Docker volumes preserve documents across container replacement. Hosts without persistent disks lose local uploads on restart.

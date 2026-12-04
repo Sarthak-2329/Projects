@@ -7,7 +7,7 @@ services:
     buildCommand: pip install -r requirements.txt
     # 1. Seed ChromaDB with sample PDF if empty (handles cold-start data loss).
     # 2. Start uvicorn on the port Render assigns via $PORT.
-    startCommand: python scripts/seed_on_startup.py && uvicorn main:app --host 0.0.0.0 --port $PORT
+    startCommand: python scripts/seed_on_startup.py && uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1
     envVars:
       # Allow all origins during initial deploy.
       # After the Vercel frontend URL is known, tighten this to:

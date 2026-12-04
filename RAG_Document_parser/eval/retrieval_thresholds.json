@@ -1,0 +1,5 @@
+{
+  "answerable": 16,
+  "hybrid": {"complete_at_5": 11, "rank_1": 10},
+  "rerank": {"complete_at_5": 14, "rank_1": 11}
+}

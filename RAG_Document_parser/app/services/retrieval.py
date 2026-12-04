@@ -13,7 +13,7 @@ def enabled(name: str, default: str = "false") -> bool:
 
 @lru_cache(maxsize=2)
 def get_reranker(model_name: str) -> CrossEncoder:
-    return CrossEncoder(model_name)
+    return CrossEncoder(model_name, revision=os.getenv("RAG_RERANK_MODEL_REVISION"))
 
 
 def score_candidates(question, chunks, model_name):

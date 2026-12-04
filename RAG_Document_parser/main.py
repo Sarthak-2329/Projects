@@ -7,7 +7,10 @@ from app.api.routes import router
 app = FastAPI(
     title="RAG Document Parser",
     description="Week 4 Portfolio Project: Hybrid Search, Evaluation, and Deployed Full-Stack RAG",
-    version="4.0.0"
+    version="4.0.0",
+    # QueryLogMiddleware owns request logging. Do not use Chroma's globally
+    # configured OpenTelemetry providers for FastAPI's optional instrumentation.
+    telemetry={"logs": False, "tracing": False, "metrics": False},
 )
 
 # ---------------------------------------------------------------------------

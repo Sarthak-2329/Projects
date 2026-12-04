@@ -1,3 +1,5 @@
+import os
+
 from sentence_transformers import SentenceTransformer
 from typing import List
 
@@ -10,7 +12,7 @@ def get_model():
     """Lazy load the model to avoid slow startup times if not needed immediately."""
     global model
     if model is None:
-        model = SentenceTransformer(MODEL_NAME)
+        model = SentenceTransformer(MODEL_NAME, revision=os.getenv("RAG_EMBEDDING_MODEL_REVISION"))
     return model
 
 def generate_embeddings(texts: List[str]) -> List[List[float]]:
