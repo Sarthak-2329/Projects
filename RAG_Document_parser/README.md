@@ -211,7 +211,7 @@ The live script writes `eval/live_answer_results.json` with per-method keyword a
 
 ## API Reference
 
-### `POST /upload` — Ingest a PDF
+### `POST /upload` — Ingest a document
 
 ```bash
 curl -X POST http://127.0.0.1:8000/upload \
@@ -219,8 +219,12 @@ curl -X POST http://127.0.0.1:8000/upload \
 ```
 
 ```json
-{ "document_id": "document.pdf", "chunks_created": 42 }
+{ "document_id": "<sha256>", "filename": "document.pdf", "chunks_created": 42, "chunk_count": 42, "duplicate": false, "message": "Document uploaded." }
 ```
+
+Uploads support PDF, DOCX, UTF-8 TXT, and UTF-8 Markdown. The API checks the extension, declared MIME type, and file contents. The defaults are 20 MiB per upload and 300 pages per PDF, configurable with `RAG_MAX_UPLOAD_BYTES` and `RAG_MAX_PDF_PAGES`. Scanned PDFs without extractable text return `422` and ask for OCR.
+
+New IDs are the lowercase SHA-256 of the original bytes. Identical content returns the existing document with `duplicate: true` and `chunks_created: 0`, regardless of its uploaded filename. A filename already in use by different bytes returns `409` with the existing `detail.document_id`. Send `POST /upload?replace=true` to remove the old file and chunks before storing the replacement. The replacement has a new ID.
 
 ### `GET /documents` — List Ingested Documents
 
@@ -229,15 +233,19 @@ curl http://127.0.0.1:8000/documents
 ```
 
 ```json
-{ "documents": [{ "document_id": "document.pdf", "chunk_count": 42 }] }
+{ "documents": [{ "document_id": "<sha256>", "filename": "document.pdf", "chunk_count": 42 }] }
 ```
+
+### Download and delete documents
+
+`GET /documents/{id}/file` returns the original bytes with an inline content disposition. `DELETE /documents/{id}` returns `204` and removes the file and vector chunks. BM25 reads chunks from Chroma at query time, so deletion also removes them from keyword retrieval. New uploads are stored in `data/uploads` by default. Set `RAG_UPLOAD_DIR` to use another directory. Legacy filename IDs remain queryable and deletable. Their originals are available after re-uploading with replacement.
 
 ### `POST /query` — Ask a Question
 
 ```bash
 curl -X POST http://127.0.0.1:8000/query \
   -H "Content-Type: application/json" \
-  -d '{"question": "Who first summited Mount Everest?", "document_id": "rag_sample.pdf"}'
+  -d '{"question": "Who first summited Mount Everest?", "document_id": "<sha256>"}'
 ```
 
 ```json
@@ -248,6 +256,7 @@ curl -X POST http://127.0.0.1:8000/query \
     {
       "chunk_text": "Its peak stands at 8,848 metres... first summited by Edmund Hillary and Tenzing Norgay...",
       "filename": "rag_sample.pdf",
+      "document_id": "<sha256>",
       "page": 2,
       "chunk_index": 5
     }

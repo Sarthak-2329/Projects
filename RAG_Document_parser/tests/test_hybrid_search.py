@@ -120,6 +120,7 @@ def setup_hybrid_test_environment():
     import app.services.ingestion as ing_module
 
     original_vs = hs_module._vector_store
+    original_ingestion_store = ing_module.vector_store
     hs_module._vector_store = store
     ing_module.vector_store = store
 
@@ -145,6 +146,7 @@ def setup_hybrid_test_environment():
 
     # --- Teardown ---
     hs_module._vector_store = original_vs
+    ing_module.vector_store = original_ingestion_store
     try:
         store.client.delete_collection(HYBRID_COLLECTION)
     except Exception:
@@ -160,6 +162,9 @@ def test_document_scope_applies_to_both_retrievers(setup_hybrid_test_environment
     from app.services.hybrid_search import _get_all_chunks, hybrid_query
 
     store = setup_hybrid_test_environment
+    source_id = store.get_all_documents()[0]["document_id"]
+    if document_id == HYBRID_TEST_PDF:
+        document_id = source_id
     other_document = "other.pdf"
     other_chunk = "other.pdf_p1_c0"
     embedding = generate_embeddings([CHUNK_A_TEXT])[0]
@@ -169,8 +174,8 @@ def test_document_scope_applies_to_both_retrievers(setup_hybrid_test_environment
     )
     try:
         expected = {
-            None: {HYBRID_TEST_PDF, other_document},
-            HYBRID_TEST_PDF: {HYBRID_TEST_PDF},
+            None: {source_id, other_document},
+            source_id: {source_id},
         }.get(document_id, set())
         for chunks in (
             store.query_chunks(embedding, top_k=20, document_id=document_id),

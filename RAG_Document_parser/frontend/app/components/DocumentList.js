@@ -26,7 +26,7 @@ export default function DocumentList({
   }
 
   if (documents.length === 0) {
-    return <p className="empty-state">No documents ingested yet. Upload a PDF above to get started.</p>;
+    return <p className="empty-state">No documents ingested yet. Upload a document above to get started.</p>;
   }
 
   return (
@@ -44,7 +44,7 @@ export default function DocumentList({
             }}
           >
             <span className="doc-name">
-              📄 {doc.document_id}
+              📄 {doc.filename || doc.document_id}
             </span>
             <span className="chunk-badge">
               {doc.chunk_count} chunk{doc.chunk_count !== 1 ? "s" : ""}
@@ -55,7 +55,7 @@ export default function DocumentList({
 
       <p className="active-scope-label">
         {activeDocumentId
-          ? `Querying: ${activeDocumentId} (click again to query all)`
+          ? `Querying: ${documents.find((doc) => doc.document_id === activeDocumentId)?.filename || activeDocumentId} (click again to query all)`
           : "Querying: all documents (click one to narrow scope)"}
       </p>
     </div>

@@ -84,7 +84,8 @@ def construct_prompt(question: str, chunks: List[Dict[str, Any]]) -> str:
     context_parts = []
     for i, chunk in enumerate(chunks, start=1):
         text = chunk.get("text", "")
-        source = chunk.get("metadata", {}).get("source", "unknown")
+        metadata = chunk.get("metadata", {})
+        source = metadata.get("filename", metadata.get("source", "unknown"))
         page = chunk.get("metadata", {}).get("page", "?")
         # JSON quoting keeps document-controlled newlines inside data values.
         context_parts.append(
@@ -198,7 +199,8 @@ def parse_citations(
         metadata = chunk.get("metadata", {})
         citations.append({
             "chunk_text": chunk.get("text", ""),
-            "filename": metadata.get("source", "unknown"),
+            "filename": metadata.get("filename", metadata.get("source", "unknown")),
+            "document_id": metadata.get("source"),
             "page": metadata.get("page", 0),
             "chunk_index": metadata.get("chunk_index", 0)
         })

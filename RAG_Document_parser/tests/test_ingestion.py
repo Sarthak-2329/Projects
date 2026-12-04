@@ -1,4 +1,6 @@
 import os
+from hashlib import sha256
+from pathlib import Path
 import pytest
 from httpx import AsyncClient, ASGITransport
 from reportlab.pdfgen import canvas
@@ -58,7 +60,8 @@ async def test_upload_and_ingest():
         
         assert response.status_code == 200, f"Upload failed: {response.text}"
         data = response.json()
-        assert data["document_id"] == TEST_PDF_NAME
+        assert data["document_id"] == sha256(Path(TEST_PDF_NAME).read_bytes()).hexdigest()
+        assert data["filename"] == TEST_PDF_NAME
         assert data["chunks_created"] > 0
         
         # We can also check embedding dimensions manually
@@ -84,7 +87,7 @@ async def test_list_documents():
         # Verify metadata extraction logic worked and grouping worked
         found_test_doc = False
         for doc in docs:
-            if doc["document_id"] == TEST_PDF_NAME:
+            if doc["filename"] == TEST_PDF_NAME:
                 found_test_doc = True
                 assert doc["chunk_count"] > 0
                 break

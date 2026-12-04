@@ -1,8 +1,11 @@
-from fastapi import APIRouter, UploadFile, File, HTTPException
+from urllib.parse import quote
+
+from fastapi import APIRouter, UploadFile, File, HTTPException, Response
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 from typing import List, Literal, Optional
-from app.services.ingestion import ingest_pdf
-from app.services.ingestion import vector_store
+from app.services import ingestion
+from app.services.extraction import DocumentError, max_upload_bytes
 from app.services.query import run_query
 
 router = APIRouter()
@@ -26,6 +29,7 @@ class QueryRequest(BaseModel):
 class Citation(BaseModel):
     chunk_text: str
     filename: str
+    document_id: str | None = None
     page: int
     chunk_index: int
 
@@ -40,20 +44,23 @@ class QueryResponse(BaseModel):
 # Endpoints
 # ---------------------------------------------------------------------------
 
+async def read_upload(file):
+    limit = max_upload_bytes()
+    if file.size is not None and file.size > limit:
+        raise HTTPException(status_code=413, detail="The uploaded file exceeds the size limit.")
+    data = await file.read(limit + 1)
+    if len(data) > limit:
+        raise HTTPException(status_code=413, detail="The uploaded file exceeds the size limit.")
+    return data
+
+
 @router.post("/upload")
-async def upload_document(file: UploadFile = File(...)):
-    """
-    Endpoint to upload a PDF document and ingest it into the RAG pipeline.
-    """
-    if not file.filename.endswith(".pdf"):
-        raise HTTPException(status_code=400, detail="Only PDF files are supported.")
-        
+async def upload_document(file: UploadFile = File(...), replace: bool = False):
+    file_bytes = await read_upload(file)
     try:
-        file_bytes = await file.read()
-        result = ingest_pdf(file_bytes, file.filename)
-        return result
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        return await run_in_threadpool(ingestion.ingest_document, file_bytes, file.filename, file.content_type, replace)
+    except DocumentError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.detail) from exc
 
 @router.get("/documents")
 def list_documents():
@@ -61,10 +68,31 @@ def list_documents():
     Endpoint to list all ingested documents and their corresponding chunk counts.
     """
     try:
-        documents = vector_store.get_all_documents()
+        documents = ingestion.list_documents()
         return {"documents": documents}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.delete("/documents/{document_id}", status_code=204)
+def delete_document(document_id: str):
+    try:
+        ingestion.delete_document(document_id)
+    except DocumentError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.detail) from exc
+    return Response(status_code=204)
+
+
+@router.get("/documents/{document_id}/file")
+def get_document_file(document_id: str):
+    try:
+        file_bytes, filename, content_type = ingestion.get_document_file(document_id)
+    except DocumentError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.detail) from exc
+    return Response(file_bytes, media_type=content_type, headers={
+        "Content-Disposition": f"inline; filename*=UTF-8''{quote(filename, safe='')}",
+        "X-Content-Type-Options": "nosniff",
+    })
 
 @router.post("/query", response_model=QueryResponse)
 def query_document(request: QueryRequest):

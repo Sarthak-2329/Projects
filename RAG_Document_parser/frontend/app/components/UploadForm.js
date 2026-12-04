@@ -3,7 +3,7 @@
 import { useState, useRef } from "react";
 
 /**
- * UploadForm — PDF upload with loading state and success/error feedback.
+ * UploadForm — document upload with loading state and success/error feedback.
  *
  * Props:
  *   onUploadSuccess() — called after a successful upload so the parent
@@ -17,14 +17,15 @@ export default function UploadForm({ onUploadSuccess }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const file = fileInputRef.current?.files[0];
+    const replace = e.nativeEvent.submitter?.value === "replace";
 
     if (!file) {
-      setStatus({ type: "error", message: "Please select a PDF file." });
+      setStatus({ type: "error", message: "Please select a document." });
       return;
     }
 
-    if (!file.name.endsWith(".pdf")) {
-      setStatus({ type: "error", message: "Only PDF files are supported." });
+    if (!/\.(pdf|docx|txt|md|markdown)$/i.test(file.name)) {
+      setStatus({ type: "error", message: "Supported formats are PDF, DOCX, TXT, and Markdown." });
       return;
     }
 
@@ -35,20 +36,25 @@ export default function UploadForm({ onUploadSuccess }) {
       const formData = new FormData();
       formData.append("file", file);
 
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/upload`, {
+      const suffix = replace ? "?replace=true" : "";
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/upload${suffix}`, {
         method: "POST",
         body: formData,
       });
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
+        if (res.status === 409) {
+          setStatus({ type: "error", message: err.detail?.message || "A document with this filename already exists.", canReplace: true });
+          return;
+        }
         throw new Error(err.detail || `Upload failed (HTTP ${res.status})`);
       }
 
       const data = await res.json();
       setStatus({
         type: "success",
-        message: `✓ Uploaded "${data.document_id}" — ${data.chunks_created} chunks created`,
+        message: data.duplicate ? data.message : `✓ ${data.message} "${data.filename}" (${data.chunks_created} chunks)`,
       });
 
       // Reset the file input so the same file can be re-uploaded if needed.
@@ -74,12 +80,18 @@ export default function UploadForm({ onUploadSuccess }) {
         <input
           ref={fileInputRef}
           type="file"
-          accept=".pdf"
+          accept=".pdf,.docx,.txt,.md,.markdown"
+          onChange={() => setStatus(null)}
           disabled={uploading}
         />
         <button className="upload-btn" type="submit" disabled={uploading}>
           {uploading ? "Uploading…" : "Upload"}
         </button>
+        {status?.canReplace && (
+          <button className="upload-btn" type="submit" value="replace" disabled={uploading}>
+            Replace existing document
+          </button>
+        )}
       </form>
 
       {status && (

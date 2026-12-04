@@ -3,6 +3,7 @@ from functools import lru_cache
 
 from sentence_transformers import CrossEncoder
 
+from app.database.vector_store import document_lock
 from app.services.hybrid_search import hybrid_query
 
 
@@ -60,9 +61,11 @@ def retrieve(question: str, document_id: str | None, top_k: int, mode: str, stor
         from app.services.embedding import generate_embeddings
 
         embedding = generate_embeddings([question])[0]
-        return store.query_chunks(embedding, top_k=top_k, document_id=document_id)
+        with document_lock:
+            return store.query_chunks(embedding, top_k=top_k, document_id=document_id)
     if mode == "hybrid":
-        return hybrid_query(question, top_k=top_k, document_id=document_id, store=store)
+        with document_lock:
+            return hybrid_query(question, top_k=top_k, document_id=document_id, store=store)
     if mode != "rerank":
         raise ValueError(f"Unknown retrieval mode: {mode}")
 
@@ -71,8 +74,9 @@ def retrieve(question: str, document_id: str | None, top_k: int, mode: str, stor
     blend = float(os.getenv("RAG_RERANK_RRF_WEIGHT", "0"))
     if not 0 <= blend <= 1:
         raise ValueError("RAG_RERANK_RRF_WEIGHT must be between 0 and 1")
-    anchors = hybrid_query(question, top_k=top_k, document_id=document_id, store=store)[:keep] if keep else []
-    chunks = candidate_pool(question, document_id, candidates, store, anchors)
+    with document_lock:
+        anchors = hybrid_query(question, top_k=top_k, document_id=document_id, store=store)[:keep] if keep else []
+        chunks = candidate_pool(question, document_id, candidates, store, anchors)
     model = os.getenv("RAG_RERANK_MODEL", "cross-encoder/ms-marco-MiniLM-L6-v2")
     return rank_candidates(score_candidates(question, chunks, model), top_k, blend, {c["chunk_id"] for c in anchors})
 

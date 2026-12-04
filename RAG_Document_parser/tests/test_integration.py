@@ -27,6 +27,8 @@ import os
 import re
 import subprocess
 import sys
+from hashlib import sha256
+from pathlib import Path
 import pytest
 from httpx import AsyncClient, ASGITransport
 from reportlab.pdfgen import canvas
@@ -45,6 +47,10 @@ from app.services.llm import set_generate_override
 # ---------------------------------------------------------------------------
 INT_COLLECTION = "integration_documents"
 INT_PDF_NAME = "integration_test_doc.pdf"
+
+
+def integration_document_id():
+    return sha256(Path(INT_PDF_NAME).read_bytes()).hexdigest()
 
 # Four pages, each with a unique verifiable fact.
 FACTS = {
@@ -243,7 +249,7 @@ def test_retrieval_finds_correct_page(question, expected_page, topic, setup_inte
     chunks = int_store.query_chunks(
         query_embedding=q_embedding,
         top_k=5,
-        document_id=INT_PDF_NAME
+        document_id=integration_document_id()
     )
 
     assert len(chunks) > 0, f"No chunks retrieved for: {question!r}"
@@ -286,7 +292,7 @@ async def test_end_to_end_query_correct_answer_and_page_citation(
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         response = await ac.post("/query", json={
             "question": question,
-            "document_id": INT_PDF_NAME
+            "document_id": integration_document_id()
         })
 
     assert response.status_code == 200, (
@@ -332,7 +338,7 @@ async def test_out_of_scope_question_returns_i_dont_know():
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         response = await ac.post("/query", json={
             "question": OUT_OF_SCOPE_QUESTION,
-            "document_id": INT_PDF_NAME
+            "document_id": integration_document_id()
         })
 
     assert response.status_code == 200, \
@@ -371,8 +377,7 @@ async def test_re_ingestion_is_idempotent_no_duplicate_chunks(
     Re-ingest the same PDF via POST /upload and confirm the chunk count
     does not grow.
 
-    Chunk IDs are deterministic ({filename}_pN_cN) and add_chunks() uses
-    upsert(), so re-ingesting overwrites existing chunks in-place.
+    Identical file bytes resolve to the existing SHA-256 ID before indexing.
 
     Verifies:
       - count_after_first == count_after_second (no duplicates).
@@ -380,7 +385,7 @@ async def test_re_ingestion_is_idempotent_no_duplicate_chunks(
     """
     int_store = setup_integration_environment
 
-    count_before = int_store.count_chunks_for_document(INT_PDF_NAME)
+    count_before = int_store.count_chunks_for_document(integration_document_id())
     assert count_before > 0, \
         f"Expected chunks in store before re-ingest, got {count_before}."
 
@@ -393,8 +398,9 @@ async def test_re_ingestion_is_idempotent_no_duplicate_chunks(
             )
     assert response.status_code == 200, \
         f"Second upload returned {response.status_code}: {response.text}"
+    assert response.json()["duplicate"] and response.json()["chunks_created"] == 0
 
-    count_after = int_store.count_chunks_for_document(INT_PDF_NAME)
+    count_after = int_store.count_chunks_for_document(integration_document_id())
 
     assert count_after == count_before, (
         f"DUPLICATE CHUNKS DETECTED: count grew from {count_before} "

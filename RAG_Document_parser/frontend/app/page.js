@@ -15,6 +15,7 @@ import ChatView from "./components/ChatView";
 export default function Home() {
   const [documents, setDocuments] = useState([]);
   const [activeDocumentId, setActiveDocumentId] = useState(null);
+  const activeDocumentName = documents.find((doc) => doc.document_id === activeDocumentId)?.filename || activeDocumentId;
   const [docsLoading, setDocsLoading] = useState(true);
   const [docsError, setDocsError] = useState(null);
 
@@ -28,7 +29,9 @@ export default function Home() {
         throw new Error(`Server responded with ${res.status}`);
       }
       const data = await res.json();
-      setDocuments(data.documents || []);
+      const nextDocuments = data.documents || [];
+      setDocuments(nextDocuments);
+      setActiveDocumentId((id) => nextDocuments.some((doc) => doc.document_id === id) ? id : null);
     } catch (err) {
       setDocsError(
         err.message.includes("fetch")
@@ -59,7 +62,7 @@ export default function Home() {
     <>
       {/* --- Upload Section --- */}
       <section className="section">
-        <h2 className="section-title">📤 Upload a PDF</h2>
+        <h2 className="section-title">📤 Upload a document</h2>
         <UploadForm onUploadSuccess={handleUploadSuccess} />
       </section>
 
@@ -78,7 +81,7 @@ export default function Home() {
       {/* --- Chat Section --- */}
       <section className="section">
         <h2 className="section-title">💬 Ask a Question</h2>
-        <ChatView activeDocumentId={activeDocumentId} />
+        <ChatView activeDocumentId={activeDocumentId} activeDocumentName={activeDocumentName} />
       </section>
     </>
   );

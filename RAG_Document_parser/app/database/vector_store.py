@@ -1,9 +1,11 @@
 import os
+from threading import RLock
 import chromadb
 from typing import List, Dict, Any, Optional
 
 # Define the persistent directory relative to the project root
 CHROMA_DATA_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "data", "chroma_db")
+document_lock = RLock()
 
 class VectorStore:
     def __init__(self, collection_name: str = "documents", *, data_path: str | None = None):
@@ -68,7 +70,7 @@ class VectorStore:
                 
             source = meta.get("source", "unknown")
             if source not in doc_stats:
-                doc_stats[source] = {"document_id": source, "chunk_count": 0}
+                doc_stats[source] = {"document_id": source, "filename": meta.get("filename", source), "chunk_count": 0}
             doc_stats[source]["chunk_count"] += 1
             
         return list(doc_stats.values())

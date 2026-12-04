@@ -29,7 +29,7 @@ function isIDontKnowAnswer(answer) {
  * Props:
  *   activeDocumentId — which doc to scope the query to (null = all)
  */
-export default function ChatView({ activeDocumentId }) {
+export default function ChatView({ activeDocumentId, activeDocumentName = activeDocumentId }) {
   // Each message: { type: "question"|"answer"|"error", text, citations?, isIDK? }
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
@@ -150,7 +150,7 @@ export default function ChatView({ activeDocumentId }) {
           type="text"
           placeholder={
             activeDocumentId
-              ? `Ask about ${activeDocumentId}…`
+              ? `Ask about ${activeDocumentName}…`
               : "Ask about your documents…"
           }
           value={input}
