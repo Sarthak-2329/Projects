@@ -6,7 +6,7 @@ import DocumentList from "./components/DocumentList";
 import ChatView from "./components/ChatView";
 
 /**
- * Main page — the single-page app shell.
+ * Main page — two-pane full-viewport app shell.
  *
  * Owns two pieces of shared state:
  *   1. `documents` — the list of ingested docs (refreshed after upload)
@@ -18,6 +18,7 @@ export default function Home() {
   const activeDocumentName = documents.find((doc) => doc.document_id === activeDocumentId)?.filename || activeDocumentId;
   const [docsLoading, setDocsLoading] = useState(true);
   const [docsError, setDocsError] = useState(null);
+  const [mobileDocsOpen, setMobileDocsOpen] = useState(false);
 
   // Fetch the document list from GET /documents.
   const fetchDocuments = useCallback(async () => {
@@ -59,30 +60,90 @@ export default function Home() {
   };
 
   return (
-    <>
-      {/* --- Upload Section --- */}
-      <section className="section">
-        <h2 className="section-title">📤 Upload a document</h2>
-        <UploadForm onUploadSuccess={handleUploadSuccess} />
-      </section>
-
-      {/* --- Documents Section --- */}
-      <section className="section">
-        <h2 className="section-title">📚 Ingested Documents</h2>
-        <DocumentList
-          documents={documents}
-          loading={docsLoading}
-          error={docsError}
-          activeDocumentId={activeDocumentId}
-          onDocumentClick={handleDocumentClick}
+    <div className="app-shell">
+      {/* Mobile backdrop for the slide-over Documents drawer */}
+      {mobileDocsOpen && (
+        <div
+          className="sidebar-backdrop"
+          onClick={() => setMobileDocsOpen(false)}
+          aria-hidden="true"
         />
-      </section>
+      )}
 
-      {/* --- Chat Section --- */}
-      <section className="section">
-        <h2 className="section-title">💬 Ask a Question</h2>
+      {/* --- Left Sidebar (desktop: fixed 340px, mobile: drawer) --- */}
+      <aside className={`sidebar ${mobileDocsOpen ? "open" : ""}`}>
+        <div className="sidebar-brand">
+          <div className="sidebar-brand-row">
+            <h1>📄 RAG Document Parser</h1>
+            <button
+              type="button"
+              className="sidebar-close-btn"
+              onClick={() => setMobileDocsOpen(false)}
+              aria-label="Close documents panel"
+            >
+              ✕
+            </button>
+          </div>
+          <p className="subtitle">Upload · Query · Verify</p>
+        </div>
+
+        <div className="sidebar-scroll">
+          <section className="section">
+            <h2 className="section-title">📤 Upload a document</h2>
+            <UploadForm onUploadSuccess={handleUploadSuccess} />
+          </section>
+
+          <section className="section">
+            <h2 className="section-title">📚 Ingested Documents</h2>
+            <DocumentList
+              documents={documents}
+              loading={docsLoading}
+              error={docsError}
+              activeDocumentId={activeDocumentId}
+              onDocumentClick={handleDocumentClick}
+            />
+          </section>
+        </div>
+      </aside>
+
+      {/* --- Right Main Pane --- */}
+      <main className="main-pane">
+        <header className="main-header">
+          <div className="main-header-inner">
+            <button
+              type="button"
+              className="mobile-docs-btn"
+              onClick={() => setMobileDocsOpen(true)}
+              aria-expanded={mobileDocsOpen}
+            >
+              <span>📚 Documents</span>
+              {documents.length > 0 && (
+                <span className="mobile-docs-count">{documents.length}</span>
+              )}
+            </button>
+
+            <div className="scope-indicator">
+              <span className="scope-dot" aria-hidden="true" />
+              <span className="scope-text">
+                {activeDocumentId
+                  ? `Querying: ${activeDocumentName}`
+                  : "All documents"}
+              </span>
+              {activeDocumentId && (
+                <button
+                  type="button"
+                  className="scope-clear-btn"
+                  onClick={() => setActiveDocumentId(null)}
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+          </div>
+        </header>
+
         <ChatView activeDocumentId={activeDocumentId} activeDocumentName={activeDocumentName} />
-      </section>
-    </>
+      </main>
+    </div>
   );
 }
