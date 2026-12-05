@@ -1,5 +1,8 @@
 import json
+import sqlite3
+from contextlib import closing
 from email.message import Message
+from pathlib import Path
 from typing import Literal
 from urllib.parse import quote
 
@@ -9,6 +12,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from app.api.query_runtime import QueryRateLimiter, logger
+from app.database import vector_store
 from app.services import ingestion
 from app.services.extraction import DocumentError, max_upload_bytes
 from app.services.ingestion_jobs import jobs
@@ -41,6 +45,31 @@ class QueryResponse(BaseModel):
     answer: str
     citations: list[Citation]
     confidence: Literal["low", "medium", "high"]
+
+
+class AnswerFeedback(BaseModel):
+    answer_id: str = Field(min_length=1, max_length=64)
+    document_id: str | None = Field(default=None, max_length=255)
+    question: str = Field(min_length=1, max_length=8000)
+    answer: str = Field(min_length=1, max_length=32000)
+    rating: Literal["up", "down"]
+
+
+@router.post("/feedback", status_code=204)
+def record_feedback(feedback: AnswerFeedback):
+    path = Path(vector_store.CHROMA_DATA_PATH) / "answer_feedback.sqlite3"
+    with closing(sqlite3.connect(path)) as connection, connection:
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS feedback (
+              answer_id TEXT PRIMARY KEY, document_id TEXT, question TEXT NOT NULL,
+              answer TEXT NOT NULL, rating TEXT NOT NULL, updated_at TEXT NOT NULL
+            )
+        """)
+        connection.execute("""
+            INSERT INTO feedback VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+            ON CONFLICT(answer_id) DO UPDATE SET rating = excluded.rating, updated_at = CURRENT_TIMESTAMP
+        """, (feedback.answer_id, feedback.document_id, feedback.question, feedback.answer, feedback.rating))
+    return Response(status_code=204)
 
 
 async def read_upload(file):

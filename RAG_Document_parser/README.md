@@ -136,7 +136,7 @@ Open `http://localhost:3000`.
 ```bash
 pytest tests/ -v                        # all tests (no API key required)
 pytest tests/test_hybrid_search.py -v -s  # hybrid search tests with verbose output
-node --test frontend/query-request.test.mjs
+node --test frontend/*.test.mjs
 ```
 
 ### 7. Run the evaluation harness
@@ -304,6 +304,10 @@ Answer cache keys include document scope, rewritten query, provider and model co
 `LLM_GEMINI_MODEL`, `LLM_OPENAI_MODEL`, and `LLM_ANTHROPIC_MODEL` override the provider model. The Anthropic default now uses `claude-haiku-4-5-20251001` because Claude Haiku 3.5 was retired. [Anthropic model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations)
 
 `GET /health` checks Chroma availability without contacting an LLM. Both query routes log JSON with route, status, and latency through the end of the response. The logs omit prompts, document content, and provider keys.
+
+### Answer feedback
+
+`POST /feedback` accepts an `answer_id`, optional `document_id`, `question`, `answer`, and a `rating` of `up` or `down`. It returns `204` and stores the rating in `answer_feedback.sqlite3` alongside Chroma. Resubmitting the same answer ID updates its rating. The workspace stores chat history per document in the browser.
 
 ---
 

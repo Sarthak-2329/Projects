@@ -1,4 +1,6 @@
 import json
+import sqlite3
+from pathlib import Path
 
 import httpx
 import pytest
@@ -8,7 +10,19 @@ import app.services.llm as llm
 import app.services.query as query
 from app.api import routes
 from app.api.query_runtime import QueryRateLimiter
+from app.database import vector_store
 from main import app
+
+
+@pytest.mark.asyncio
+async def test_feedback_is_persisted_and_can_be_updated():
+    feedback = {"answer_id": "answer-test", "document_id": "doc-test", "question": "When?", "answer": "Tuesday.", "rating": "up"}
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        assert (await client.post("/feedback", json=feedback)).status_code == 204
+        assert (await client.post("/feedback", json={**feedback, "rating": "down"})).status_code == 204
+        assert (await client.post("/feedback", json={**feedback, "rating": "invalid"})).status_code == 422
+    with sqlite3.connect(Path(vector_store.CHROMA_DATA_PATH) / "answer_feedback.sqlite3") as connection:
+        assert connection.execute("SELECT document_id, question, answer, rating FROM feedback WHERE answer_id = ?", (feedback["answer_id"],)).fetchone() == ("doc-test", "When?", "Tuesday.", "down")
 
 
 @pytest.mark.asyncio

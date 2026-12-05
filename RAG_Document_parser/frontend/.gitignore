@@ -7,3 +7,4 @@ out/
 
 # Environment files (contains local config)
 .env*.local
+/.next-phase5/
