@@ -1,0 +1,169 @@
+{
+  "results": [
+    {
+      "width": 1920,
+      "theme": "light",
+      "status": "pass",
+      "checks": [
+        "scanned / oversized / unsupported",
+        "upload / job progress / duplicate",
+        "unscoped / scoped / SSE / follow-up",
+        "citation page 2 / highlight / no-answer / history / copy / feedback",
+        "keep / replace / delete / manual theme / no page overflow"
+      ],
+      "contrast": {
+        ".hero h2": 10.41,
+        ".hero p": 10.41,
+        ".hero .accent": 5.34,
+        ".notice-error span": 6.83,
+        ".sidebar .document-select small": 5.71,
+        ".brand": 11.49,
+        ".chat-heading p": 6.13,
+        ".answer .markdown p": 13.21,
+        ".hint": 5.85,
+        ".citation": 5.85,
+        ".composer .accent": 5.34,
+        ".viewer h2": 13.21,
+        ".pdf-controls span": 13.21
+      }
+    },
+    {
+      "width": 1920,
+      "theme": "dark",
+      "status": "pass",
+      "checks": [
+        "scanned / oversized / unsupported",
+        "upload / job progress / duplicate",
+        "unscoped / scoped / SSE / follow-up",
+        "citation page 2 / highlight / no-answer / history / copy / feedback",
+        "keep / replace / delete / manual theme / no page overflow"
+      ],
+      "contrast": {
+        ".hero h2": 6.34,
+        ".hero p": 6.34,
+        ".hero .accent": 9.49,
+        ".notice-error span": 8.46,
+        ".sidebar .document-select small": 7.25,
+        ".brand": 10.92,
+        ".chat-heading p": 8.98,
+        ".answer .markdown p": 12.04,
+        ".hint": 7.98,
+        ".citation": 7.98,
+        ".composer .accent": 9.49,
+        ".viewer h2": 12.04,
+        ".pdf-controls span": 12.04
+      }
+    },
+    {
+      "width": 1366,
+      "theme": "light",
+      "status": "pass",
+      "checks": [
+        "scanned / oversized / unsupported",
+        "upload / job progress / duplicate",
+        "unscoped / scoped / SSE / follow-up",
+        "citation page 2 / highlight / no-answer / history / copy / feedback",
+        "keep / replace / delete / manual theme / no page overflow"
+      ],
+      "contrast": {
+        ".hero h2": 10.41,
+        ".hero p": 10.41,
+        ".hero .accent": 5.34,
+        ".notice-error span": 6.83,
+        ".sidebar .document-select small": 5.71,
+        ".brand": 11.49,
+        ".chat-heading p": 6.13,
+        ".answer .markdown p": 13.21,
+        ".hint": 5.85,
+        ".citation": 5.85,
+        ".composer .accent": 5.34,
+        ".viewer h2": 13.21,
+        ".pdf-controls span": 13.21
+      }
+    },
+    {
+      "width": 1366,
+      "theme": "dark",
+      "status": "pass",
+      "checks": [
+        "scanned / oversized / unsupported",
+        "upload / job progress / duplicate",
+        "unscoped / scoped / SSE / follow-up",
+        "citation page 2 / highlight / no-answer / history / copy / feedback",
+        "keep / replace / delete / manual theme / no page overflow"
+      ],
+      "contrast": {
+        ".hero h2": 6.34,
+        ".hero p": 6.34,
+        ".hero .accent": 9.49,
+        ".notice-error span": 8.46,
+        ".sidebar .document-select small": 7.25,
+        ".brand": 10.92,
+        ".chat-heading p": 8.98,
+        ".answer .markdown p": 12.04,
+        ".hint": 7.98,
+        ".citation": 7.98,
+        ".composer .accent": 9.49,
+        ".viewer h2": 12.04,
+        ".pdf-controls span": 12.04
+      }
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "status": "pass",
+      "checks": [
+        "scanned / oversized / unsupported",
+        "upload / job progress / duplicate",
+        "unscoped / scoped / SSE / follow-up",
+        "citation page 2 / highlight / no-answer / history / copy / feedback",
+        "keep / replace / delete / manual theme / no page overflow"
+      ],
+      "contrast": {
+        ".hero h2": 10.41,
+        ".hero p": 10.41,
+        ".hero .accent": 5.34,
+        ".notice-error span": 6.83,
+        ".drawer .document-select small": 5.67,
+        ".brand": 11.49,
+        ".chat-heading p": 6.13,
+        ".answer .markdown p": 13.21,
+        ".hint": 5.85,
+        ".citation": 5.85,
+        ".composer .accent": 5.34,
+        ".viewer h2": 13.21,
+        ".pdf-controls span": 13.21
+      }
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "status": "pass",
+      "checks": [
+        "scanned / oversized / unsupported",
+        "upload / job progress / duplicate",
+        "unscoped / scoped / SSE / follow-up",
+        "citation page 2 / highlight / no-answer / history / copy / feedback",
+        "keep / replace / delete / manual theme / no page overflow"
+      ],
+      "contrast": {
+        ".hero h2": 6.34,
+        ".hero p": 6.34,
+        ".hero .accent": 9.49,
+        ".notice-error span": 8.46,
+        ".drawer .document-select small": 7.06,
+        ".brand": 10.92,
+        ".chat-heading p": 8.98,
+        ".answer .markdown p": 12.04,
+        ".hint": 7.98,
+        ".citation": 7.98,
+        ".composer .accent": 9.49,
+        ".viewer h2": 12.04,
+        ".pdf-controls span": 12.04
+      }
+    }
+  ],
+  "jumpToLatest": "pass",
+  "rateLimit": "pass",
+  "recording": "workspace-flow.webm"
+}

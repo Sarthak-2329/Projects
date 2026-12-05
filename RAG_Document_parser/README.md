@@ -20,6 +20,12 @@ flowchart LR
 
 Ingestion hashes the original bytes, extracts text, and creates overlapping chunks. Retrieval combines Chroma's squared-L2 vector search with BM25 by reciprocal rank fusion. By default, MiniLM rescores 30 candidates and passes the best five to the LLM. FastAPI returns answers and citations as JSON or SSE.
 
+## Workspace walkthrough
+
+[Watch an upload, cited answer, PDF highlight, and delete flow](docs/phase5/workspace-flow.webm). The [browser validation report](docs/phase5/README.md) includes light and dark screenshots at 1920, 1366, and 390 pixels.
+
+![Document workspace with a cited answer in dark mode](docs/phase5/1366-dark.png)
+
 ## Tech Stack
 
 | Layer | Technology |

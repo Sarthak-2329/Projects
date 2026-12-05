@@ -88,6 +88,7 @@ button[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 
 .empty-state h2 { font-family: var(--font-display); font-size: clamp(30px, 5.8vw, 82px); font-weight: 750; line-height: 1.03; max-width: 12ch; letter-spacing: -.055em; }
 .empty-state p { color: var(--muted); }
 .hero { border-radius: var(--radius-panel); background: radial-gradient(ellipse at 12% 97%, var(--glow), transparent 80%); }
+.hero p { color: var(--ink); }
 .message { max-width: 790px; margin: 0 auto 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-panel); padding: clamp(13px, 2vw, 22px); overflow-wrap: anywhere; }
 .question { background: var(--user); }
 .message-label { font-weight: 750; flex-wrap: wrap; justify-content: space-between; margin-bottom: 7px; }
