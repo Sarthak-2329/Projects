@@ -6,12 +6,14 @@ import {
   Wrench,
   Activity,
   Cpu,
+  Search,
 } from 'lucide-react';
 import { personalData } from '../data/content';
 
 const categoryIcons = {
   Languages: Code,
   'Web & Backend': Server,
+  'AI & Retrieval': Search,
   Databases: Database,
   'Developer Tools': Wrench,
   'Testing & Monitoring': Activity,

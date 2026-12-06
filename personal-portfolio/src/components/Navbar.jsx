@@ -57,10 +57,10 @@ export default function Navbar() {
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono font-medium text-accent-mint border border-accent-mint/30 hover:border-accent-mint hover:bg-accent-mint/10 transition-colors duration-150"
-            aria-label="Open Resume PDF in a new tab"
+            aria-label="Open Resume in a new tab"
           >
             <FileText className="w-3.5 h-3.5" />
-            <span>resume.pdf</span>
+            <span>Resume</span>
           </a>
 
           {/* GitHub Icon Link */}
@@ -114,7 +114,7 @@ export default function Navbar() {
               className="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded text-xs font-mono font-medium text-accent-mint border border-accent-mint/40 hover:bg-accent-mint/10"
             >
               <FileText className="w-4 h-4" />
-              <span>Resume PDF</span>
+              <span>Resume</span>
             </a>
             <a
               href={personalData.socialLinks.github}

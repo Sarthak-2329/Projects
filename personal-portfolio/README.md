@@ -74,9 +74,8 @@ In `src/data/content.js`, locate the `projects` array:
 }
 ```
 
-### 2. Updating Resume PDF
-1. Place your latest resume PDF in the `public/` directory named `resume.pdf` (`public/resume.pdf`).
-2. The portfolio will automatically serve and download this file via the navigation and contact buttons.
+### 2. Updating the Resume Link
+Set `resumeUrl` in `src/data/content.js`. The navigation and contact buttons open this link in a new tab.
 
 ### 3. Updating Skills
 Add, remove, or modify items in `skillCategories` inside `src/data/content.js`. The grid automatically adapts to the number of skills and categories.

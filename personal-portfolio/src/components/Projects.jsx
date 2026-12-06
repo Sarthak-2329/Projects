@@ -19,7 +19,7 @@ export default function Projects() {
               <FolderGit2 className="w-6 h-6 text-accent-mint" />
             </h2>
             <p className="mt-2 text-text-muted text-sm sm:text-base font-mono">
-              // scalable systems, distributed communication protocols, and interactive 3D simulations
+              // document search, multi-tenant systems, real-time messaging, and VR simulations
             </p>
           </div>
 

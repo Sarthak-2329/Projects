@@ -11,11 +11,11 @@ export const personalData = {
   tagline: "// CSE @ IIIT Vadodara",
   headline: "Hi, I'm Sarthak Surale.",
   shortBio:
-    "B.Tech Computer Science student at IIIT Vadodara building scalable distributed systems, real-time web applications, and interactive simulations. Passionate about software engineering, system design, and AI/ML.",
+    "B.Tech Computer Science and Engineering student at IIIT Vadodara building real-time web applications, document question-answering tools, and interactive simulations.",
   location: "Gandhinagar, Gujarat, India",
   email: "sarthaksurale23@gmail.com",
   phone: "+91-9960257177",
-  resumeUrl: "/resume.pdf", // Place your resume PDF in public/resume.pdf
+  resumeUrl: "https://drive.google.com/file/d/1jc3LE8Xt25o1yUYA-LWFFLAqCVcczdOR/view?usp=drive_link",
 
   socialLinks: {
     github: "https://github.com/Sarthak-2329",
@@ -28,9 +28,9 @@ export const personalData = {
     whoami: "sarthak_surale // B.Tech CSE @ IIIT Vadodara (2023 - 2027)",
     stack: [
       "Languages: C++, C, Python, JavaScript, C#, SQL",
-      "Backend: Node.js, Express, Socket.io, Redis, BullMQ",
-      "Frontend: React.js, Tailwind CSS, HTML5, CSS3",
-      "Database & Infra: MongoDB, MySQL, Docker Compose, Git",
+      "Backend: Node.js, Express, FastAPI, Socket.io, BullMQ",
+      "Frontend: React, Next.js, HTML, CSS",
+      "Data & Retrieval: MongoDB, MySQL, Redis, ChromaDB, BM25",
     ],
     status: "Exploring distributed systems & looking for SWE / Full-Stack opportunities",
   },
@@ -76,16 +76,16 @@ export const personalData = {
   // Competitive Programming & Badges
   achievements: [
     {
-      metric: "750+ Problems Solved",
-      context: "Solved 750+ LeetCode problems (689 in C++), including 110+ Dynamic Programming and 50+ SQL problems.",
-      badge: "LeetCode Rating 1685",
+      metric: "800+ LeetCode Problems",
+      context: "Solved 735 problems in C++. The overall total includes 110+ dynamic programming and 50+ SQL problems. Earned the 356 Days badge.",
+      badge: "LeetCode Rating 1768",
       link: "https://leetcode.com/u/Sarthak_Surale",
     },
     {
-      metric: "Consistency Badges",
-      context: "Earned LeetCode 50, 100, and 200 Days badges (2026) for sustained daily algorithmic problem-solving.",
-      badge: "200 Days Streak",
-      link: "https://leetcode.com/u/Sarthak_Surale",
+      metric: "3-Star on CodeChef",
+      context: "Reached a peak rating of 1615 across 10 contests.",
+      badge: "CodeChef Peak Rating 1615",
+      link: "https://www.codechef.com/users/sarthaksurale",
     },
   ],
 
@@ -105,8 +105,41 @@ export const personalData = {
     },
   ],
 
-  // Featured Projects (strictly the 2 active projects from resume)
+  // Featured Projects
   projects: [
+    {
+      id: "rag-document-parser",
+      title: "RAG Document Q&A with Citations",
+      category: "Applied AI & Search",
+      tag: "// APPLIED AI & SEARCH",
+      oneLiner:
+        "Upload PDF, DOCX, TXT, or Markdown files and ask questions that return answers with citations to the source material.",
+      bullets: [
+        "Built a Next.js workspace and FastAPI backend that streams answers with page-level citations over server-sent events.",
+        "Combined Chroma vector search and BM25 using reciprocal rank fusion, with optional MiniLM reranking.",
+        "In synthetic benchmarks, hybrid search improved complete evidence in the top five from 35/40 to 40/40. Reranking improved the held-out result from 12/16 to 15/16.",
+        "Added SHA-256 deduplication, background ingestion with progress tracking, and document replacement and deletion across both search indexes.",
+        "Implemented follow-up query rewriting and an LLM provider layer with retries, fallback, and caching. Used pytest and GitHub Actions to catch retrieval regressions.",
+      ],
+      techStack: ["Python", "FastAPI", "Next.js", "ChromaDB", "BM25", "MiniLM", "Docker Compose"],
+      links: {
+        github: "https://github.com/Sarthak-2329/Projects/tree/main/RAG_Document_parser",
+        demo: null,
+      },
+    },
+    {
+      id: "hierarchical-tenant-configuration",
+      title: "Hierarchical Tenant Configuration with Live Propagation",
+      category: "Multi-Tenant Systems",
+      tag: "// MULTI-TENANT SYSTEMS",
+      oneLiner:
+        "A configuration system for tenant hierarchies that propagates settings changes live.",
+      techStack: [],
+      links: {
+        github: "https://github.com/Sarthak-2329/Hierarchical_Tenant_Configuration_with_Live_Propagation",
+        demo: null,
+      },
+    },
     {
       id: "scalable-chat",
       title: "Scalable Real-Time Chat Application",
@@ -117,9 +150,10 @@ export const personalData = {
       bullets: [
         "Architected full-stack real-time messaging platform supporting DMs and group conversations with typing indicators, read receipts, and live presence tracking.",
         "Implemented end-to-end encryption for direct messages via X25519 key exchange and AES-256-GCM, ensuring the server persists only ciphertext and never plaintext or keys.",
-        "Scaled Socket.io horizontally across Node.js instances using Redis Pub/Sub adapter, implementing compound MongoDB indexing for O(log N) cursor pagination.",
-        "Designed asynchronous job pipeline with BullMQ & Redis for transactional emails with exponential backoff retries, and set up CI/CD with Vitest and Docker Compose.",
-        "Validated system reliability with k6 load testing, achieving 58+ req/sec at 0% error rate under concurrent load with live WebSocket sessions.",
+        "Scaled Socket.io across Node.js instances using Redis Pub/Sub, tracked sent, delivered, and read states, and used a compound MongoDB index for cursor pagination.",
+        "Moved transactional email delivery into BullMQ and Redis background jobs with automatic retries and exponential backoff.",
+        "Automated linting and tests on every push with GitHub Actions, Vitest, Supertest, and in-memory MongoDB, and packaged the stack with Docker Compose.",
+        "Added structured logging and Prometheus-format metrics. Measured 58+ requests per second with a 0% error rate in k6 tests under concurrent load with active WebSocket sessions.",
       ],
       techStack: [
         "React",
@@ -158,7 +192,7 @@ export const personalData = {
     },
   ],
 
-  // Skills categorized exactly as on resume
+  // Technical Skills
   skillCategories: [
     {
       category: "Languages",
@@ -166,11 +200,15 @@ export const personalData = {
     },
     {
       category: "Web & Backend",
-      skills: ["React", "Node.js", "Express", "Socket.io", "BullMQ", "HTML5", "CSS3"],
+      skills: ["HTML", "CSS", "React", "Next.js", "Node.js", "Express", "FastAPI", "Socket.io", "BullMQ"],
+    },
+    {
+      category: "AI & Retrieval",
+      skills: ["RAG", "Hybrid Search (BM25)", "Embeddings", "Vector Databases", "Reranking", "LLM APIs"],
     },
     {
       category: "Databases",
-      skills: ["SQL (MySQL)", "MongoDB", "Redis"],
+      skills: ["SQL (MySQL)", "MongoDB", "Redis", "ChromaDB"],
     },
     {
       category: "Developer Tools",
@@ -178,7 +216,7 @@ export const personalData = {
     },
     {
       category: "Testing & Monitoring",
-      skills: ["Vitest", "Supertest", "k6", "Prometheus"],
+      skills: ["Vitest", "Supertest", "pytest", "k6", "Prometheus"],
     },
     {
       category: "Core Computer Science",

@@ -82,14 +82,13 @@ export default function Contact() {
             {/* Resume Button */}
             <a
               href={personalData.resumeUrl}
-              download="Sarthak_Surale_Resume.pdf"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-transparent border border-accent-mint text-accent-mint hover:bg-accent-mint/10 font-mono text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-accent-mint"
-              aria-label="Download Sarthak Surale's Resume PDF"
+              aria-label="Open Sarthak Surale's Resume in a new tab"
             >
               <FileText className="w-4 h-4" />
-              <span>Download Resume</span>
+              <span>Resume</span>
             </a>
 
             {/* GitHub */}
@@ -125,7 +124,7 @@ export default function Contact() {
               aria-label="Visit Sarthak Surale's LeetCode Profile"
             >
               <Code className="w-4 h-4" />
-              <span>LeetCode (750+)</span>
+              <span>LeetCode</span>
             </a>
           </div>
         </div>

@@ -107,14 +107,14 @@ export default function AboutEducation() {
                     key={aIdx}
                     className="p-3.5 rounded-lg bg-background border border-border space-y-2"
                   >
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-mono text-xs font-semibold text-accent-mint flex items-center gap-1.5">
                         <CheckCircle2 className="w-3.5 h-3.5 text-accent-mint" />
                         {ach.metric}
                       </span>
-                      <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface border border-border text-accent-blue">
+                      <a href={ach.link} target="_blank" rel="noopener noreferrer" className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface border border-border text-accent-blue hover:underline">
                         {ach.badge}
-                      </span>
+                      </a>
                     </div>
                     <p className="text-xs text-text-muted leading-relaxed font-sans">
                       {ach.context}
