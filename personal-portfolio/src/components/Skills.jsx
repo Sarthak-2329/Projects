@@ -22,19 +22,15 @@ const categoryIcons = {
 
 export default function Skills() {
   return (
-    <section id="skills" className="py-20 border-b border-border/60" aria-label="Technical Skills">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+    <section id="skills" tabIndex={-1} className="section-block" aria-label="Technical Skills">
+      <div className="content-width space-y-9 sm:space-y-12">
         {/* Section Header */}
         <div>
-          <div className="flex items-center gap-2 font-mono text-accent-mint text-sm mb-2">
-            <span>## 03.</span>
-            <span>technical toolchain & proficiencies</span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-main">
+          <h2 className="section-title">
             Technical Skills
           </h2>
-          <p className="mt-2 text-text-muted text-sm sm:text-base font-mono">
-            // languages, frameworks, cloud tooling, and systems instrumentation
+          <p className="mt-2 text-text-muted text-sm sm:text-base">
+            Languages, frameworks, and tools across web development, retrieval, and systems engineering.
           </p>
         </div>
 
@@ -45,14 +41,14 @@ export default function Skills() {
             return (
               <div
                 key={group.category}
-                className="p-5 rounded-xl bg-surface border border-border hover:border-border-focus transition-all duration-200 flex flex-col justify-between"
+                className="border-t border-border py-5"
               >
                 <div>
-                  <div className="flex items-center gap-2.5 pb-3 border-b border-border/80">
-                    <div className="p-2 rounded-lg bg-background border border-border text-accent-mint">
+                  <div className="flex items-center gap-2.5">
+                    <div className="text-accent-gold">
                       <Icon className="w-4 h-4" />
                     </div>
-                    <h3 className="font-mono text-sm font-semibold text-text-main tracking-tight">
+                    <h3 className="text-sm font-semibold text-text-main tracking-tight">
                       {group.category}
                     </h3>
                   </div>
@@ -61,7 +57,7 @@ export default function Skills() {
                     {group.skills.map((skill) => (
                       <span
                         key={skill}
-                        className="px-2.5 py-1 rounded text-xs font-mono bg-background text-text-main border border-border hover:border-accent-mint hover:text-accent-mint transition-colors duration-150 cursor-default"
+                        className="px-2.5 py-1 rounded text-xs bg-background text-text-main border border-border hover:border-accent-gold hover:text-accent-gold transition-colors duration-150 cursor-default"
                       >
                         {skill}
                       </span>
@@ -69,9 +65,6 @@ export default function Skills() {
                   </div>
                 </div>
 
-                <div className="pt-4 text-[11px] font-mono text-text-muted/60 text-right">
-                  {group.skills.length} proficiencies
-                </div>
               </div>
             );
           })}

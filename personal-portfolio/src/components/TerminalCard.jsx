@@ -1,181 +1,77 @@
-import React, { useState, useEffect } from 'react';
-import { Terminal as TerminalIcon, RotateCcw } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { RotateCcw, Terminal } from 'lucide-react';
 import { personalData } from '../data/content';
 
-export default function TerminalCard() {
-  const [displayedText, setDisplayedText] = useState({
-    cmd1: '',
-    cmd2: '',
-    cmd3: '',
-  });
-  const [step, setStep] = useState(0);
-  const [key, setKey] = useState(0);
+const commands = ['whoami', 'stack --list', 'status'];
 
-  const cmd1Full = 'whoami';
-  const cmd2Full = 'stack --list';
-  const cmd3Full = 'status';
+export default function TerminalCard() {
+  const [replay, setReplay] = useState(0);
+  const [position, setPosition] = useState({ row: 0, characters: 0 });
+  const { whoami, stack, status } = personalData.terminal;
 
   useEffect(() => {
-    // Check if user prefers reduced motion
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (prefersReducedMotion) {
-      setDisplayedText({
-        cmd1: cmd1Full,
-        cmd2: cmd2Full,
-        cmd3: cmd3Full,
-      });
-      setStep(5);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setPosition({ row: commands.length, characters: 0 });
       return;
     }
 
-    let timeoutId;
-    let charIndex = 0;
+    let row = 0;
+    let characters = 0;
+    let timer;
 
-    // Reset for replay
-    setDisplayedText({ cmd1: '', cmd2: '', cmd3: '' });
-    setStep(0);
-
-    const typeCmd1 = () => {
-      if (charIndex <= cmd1Full.length) {
-        setDisplayedText((prev) => ({ ...prev, cmd1: cmd1Full.slice(0, charIndex) }));
-        charIndex++;
-        timeoutId = setTimeout(typeCmd1, 40);
+    function advance() {
+      if (characters === commands[row].length) {
+        row += 1;
+        characters = 0;
+        setPosition({ row, characters });
+        if (row < commands.length) timer = setTimeout(advance, 350);
       } else {
-        setStep(1); // show output 1
-        timeoutId = setTimeout(startCmd2, 350);
+        characters += 1;
+        setPosition({ row, characters });
+        timer = setTimeout(advance, 40);
       }
-    };
+    }
 
-    const startCmd2 = () => {
-      charIndex = 0;
-      typeCmd2();
-    };
+    setPosition({ row, characters });
+    timer = setTimeout(advance, 250);
+    return () => clearTimeout(timer);
+  }, [replay]);
 
-    const typeCmd2 = () => {
-      if (charIndex <= cmd2Full.length) {
-        setDisplayedText((prev) => ({ ...prev, cmd2: cmd2Full.slice(0, charIndex) }));
-        charIndex++;
-        timeoutId = setTimeout(typeCmd2, 40);
-      } else {
-        setStep(2); // show output 2
-        timeoutId = setTimeout(startCmd3, 350);
-      }
-    };
-
-    const startCmd3 = () => {
-      charIndex = 0;
-      typeCmd3();
-    };
-
-    const typeCmd3 = () => {
-      if (charIndex <= cmd3Full.length) {
-        setDisplayedText((prev) => ({ ...prev, cmd3: cmd3Full.slice(0, charIndex) }));
-        charIndex++;
-        timeoutId = setTimeout(typeCmd3, 40);
-      } else {
-        setStep(3); // show output 3
-      }
-    };
-
-    timeoutId = setTimeout(typeCmd1, 250);
-
-    return () => clearTimeout(timeoutId);
-  }, [key]);
-
-  const replay = () => setKey((k) => k + 1);
+  const output = [
+    <p className="text-accent-gold">{whoami}</p>,
+    <ul className="space-y-1">{stack.map((item) => <li key={item}>{item}</li>)}</ul>,
+    <p>{status}</p>,
+  ];
 
   return (
-    <div className="w-full rounded-[12px] bg-surface border border-border shadow-2xl overflow-hidden font-mono text-xs sm:text-sm">
-      {/* Terminal Titlebar */}
-      <div className="flex items-center justify-between px-4 py-3 bg-[#0d131b] border-b border-border select-none">
-        <div className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded-full bg-[#FF5F56] border border-[#E0443E]/40" />
-          <div className="w-3 h-3 rounded-full bg-[#FFBD2E] border border-[#DEA123]/40" />
-          <div className="w-3 h-3 rounded-full bg-[#27C93F] border border-[#1AAB29]/40" />
-          <span className="ml-2 text-text-muted text-xs flex items-center gap-1.5 opacity-80">
-            <TerminalIcon className="w-3.5 h-3.5 text-accent-mint" />
-            bash ~ sarthak@iiitv
-          </span>
-        </div>
-        <button
-          onClick={replay}
-          className="text-text-muted hover:text-accent-mint transition-colors p-1 rounded hover:bg-surface"
-          aria-label="Replay terminal animation"
-          title="Replay animation"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
+    <aside className="glass-panel overflow-hidden" aria-label="Engineering profile">
+      <div className="flex items-center justify-between border-b border-border bg-elevated px-5 py-3">
+        <span className="flex items-center gap-2 text-sm font-medium text-text-secondary">
+          <Terminal size={16} className="text-accent-gold" aria-hidden="true" />
+          Engineering profile
+        </span>
+        <button type="button" onClick={() => setReplay((value) => value + 1)} className="glass-icon-button"
+          aria-label="Replay terminal animation" title="Replay animation">
+          <RotateCcw size={15} aria-hidden="true" />
         </button>
       </div>
-
-      {/* Terminal Body */}
-      <div className="p-4 sm:p-5 space-y-4 text-text-main min-h-[300px]">
-        {/* Command 1: whoami */}
-        <div>
-          <div className="flex items-center gap-2 text-text-muted">
-            <span className="text-accent-mint font-semibold">$</span>
-            <span className="text-text-main">{displayedText.cmd1}</span>
-            {step === 0 && (
-              <span className="w-2 h-4 bg-accent-mint animate-cursor-blink inline-block" />
-            )}
-          </div>
-          {step >= 1 && (
-            <div className="mt-1 pl-4 text-accent-mint font-mono text-xs sm:text-sm leading-relaxed">
-              &gt; {personalData.terminal.whoami}
-            </div>
-          )}
-        </div>
-
-        {/* Command 2: stack --list */}
-        {step >= 1 && (
-          <div>
-            <div className="flex items-center gap-2 text-text-muted">
-              <span className="text-accent-mint font-semibold">$</span>
-              <span className="text-text-main">{displayedText.cmd2}</span>
-              {step === 1 && (
-                <span className="w-2 h-4 bg-accent-mint animate-cursor-blink inline-block" />
-              )}
-            </div>
-            {step >= 2 && (
-              <div className="mt-1.5 pl-4 space-y-1 text-text-muted text-xs sm:text-sm leading-relaxed">
-                {personalData.terminal.stack.map((item, idx) => (
-                  <div key={idx} className="flex items-start gap-2">
-                    <span className="text-accent-blue font-bold">#</span>
-                    <span className="text-text-main/90">{item}</span>
-                  </div>
-                ))}
+      <div className="space-y-4 px-5 py-6 font-mono text-xs leading-relaxed sm:px-7 sm:text-sm">
+        {commands.map((command, index) => {
+          const complete = position.row > index;
+          return (
+            <div key={command} style={{ visibility: position.row < index ? 'hidden' : undefined }}>
+              <div className="flex min-h-5 items-center gap-2">
+                <span className="text-accent-gold" aria-hidden="true">$</span>
+                <span aria-label={command}>{complete ? command : command.slice(0, position.characters)}</span>
+                {position.row === index && <span className="h-3.5 w-px bg-accent-gold" aria-hidden="true" />}
               </div>
-            )}
-          </div>
-        )}
-
-        {/* Command 3: status */}
-        {step >= 2 && (
-          <div>
-            <div className="flex items-center gap-2 text-text-muted">
-              <span className="text-accent-mint font-semibold">$</span>
-              <span className="text-text-main">{displayedText.cmd3}</span>
-              {step === 2 && (
-                <span className="w-2 h-4 bg-accent-mint animate-cursor-blink inline-block" />
-              )}
-            </div>
-            {step >= 3 && (
-              <div className="mt-1 pl-4 text-accent-blue flex items-center gap-2">
-                <span className="inline-block w-2 h-2 rounded-full bg-accent-mint animate-pulse" />
-                <span>{personalData.terminal.status}</span>
+              <div className="mt-1 pl-4 text-text-secondary" style={{ visibility: complete ? undefined : 'hidden' }}>
+                {output[index]}
               </div>
-            )}
-          </div>
-        )}
-
-        {/* Active blinking prompt line at bottom */}
-        {step >= 3 && (
-          <div className="flex items-center gap-2 text-text-muted pt-1">
-            <span className="text-accent-mint font-semibold">$</span>
-            <span className="w-2 h-4 bg-accent-mint animate-cursor-blink inline-block" />
-          </div>
-        )}
+            </div>
+          );
+        })}
       </div>
-    </div>
+    </aside>
   );
 }

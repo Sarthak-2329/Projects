@@ -1,134 +1,86 @@
-import React, { useState, useEffect } from 'react';
-import { Menu, X, Terminal, Github, FileText } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { personalData } from '../data/content';
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useState('');
+  const menuButton = useRef(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+    const sections = personalData.navLinks.map(({ href }) => document.querySelector(href));
+    let frame = 0;
+
+    function update() {
+      const nearEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      const section = nearEnd ? sections.at(-1) : sections.findLast(
+        (item) => item.getBoundingClientRect().top <= Math.min(180, window.innerHeight * .25),
+      );
+      setActive(section ? '#' + section.id : '');
+    }
+
+    function scheduleUpdate() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    }
+
+    update();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const closeMenu = () => setIsOpen(false);
+  useEffect(() => {
+    if (!isOpen) return;
+    function handleEscape(event) {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+        menuButton.current.focus();
+      }
+    }
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [isOpen]);
+
+  const links = personalData.navLinks.map(({ label, href }) => (
+    <a key={href} href={href} className="nav-link"
+      aria-current={active === href ? 'location' : undefined}
+      onClick={() => {
+        if (isOpen) document.querySelector(href).focus({ preventScroll: true });
+        setIsOpen(false);
+      }}>
+      {label}
+    </a>
+  ));
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${
-        scrolled
-          ? 'bg-background/90 backdrop-blur-md border-b border-border shadow-md'
-          : 'bg-transparent border-b border-transparent'
-      }`}
-    >
-      <nav
-        className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between"
-        aria-label="Main Navigation"
-      >
-        {/* Logo */}
-        <a
-          href="#"
-          className="font-mono text-accent-mint font-semibold text-lg flex items-center gap-2 group transition-colors duration-150"
-          aria-label="Sarthak Surale - Home"
-        >
-          <Terminal className="w-5 h-5 text-accent-mint transition-transform duration-150 group-hover:scale-110" />
-          <span>{personalData.handle}</span>
+    <header className="fixed inset-x-0 top-4 z-50 sm:top-6">
+      <nav className="content-width relative grid grid-cols-[1fr_auto] items-center md:grid-cols-[1fr_auto_1fr]" aria-label="Main navigation">
+        <a href="#hero" className="glass-icon-button justify-self-start" aria-label="Sarthak Surale, home" onClick={() => setIsOpen(false)}>
+          <svg aria-hidden="true" width="27" height="27" viewBox="0 0 32 32" fill="none">
+            <path d="M18 6H9l-4 4 4 5h6l4 4-4 5H5" stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round" strokeLinecap="round"/>
+            <path d="M27 8h-8l-4 4 4 5h4l4 4-4 5h-8" className="text-accent-gold" stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round" strokeLinecap="round"/>
+          </svg>
         </a>
-
-        {/* Desktop Nav Links */}
-        <div className="hidden md:flex items-center gap-6">
-          {personalData.navLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              className="text-text-muted hover:text-accent-mint font-mono text-sm transition-colors duration-150"
-            >
-              <span className="text-accent-mint opacity-60 mr-1">//</span>
-              {link.label.toLowerCase()}
-            </a>
-          ))}
-
-          {/* Resume Quick Link */}
-          <a
-            href={personalData.resumeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono font-medium text-accent-mint border border-accent-mint/30 hover:border-accent-mint hover:bg-accent-mint/10 transition-colors duration-150"
-            aria-label="Open Resume in a new tab"
-          >
-            <FileText className="w-3.5 h-3.5" />
-            <span>Resume</span>
+        <div className="glass-navbar hidden items-center gap-0.5 p-1.5 md:flex">{links}</div>
+        <div className="flex items-center gap-2 justify-self-end">
+          <a className="glass-button" href={personalData.resumeUrl} target="_blank" rel="noopener noreferrer">
+            Resume <ArrowUpRight aria-hidden="true" size={16} />
           </a>
-
-          {/* GitHub Icon Link */}
-          <a
-            href={personalData.socialLinks.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-text-muted hover:text-accent-mint p-1.5 rounded-md hover:bg-surface border border-transparent hover:border-border transition-colors duration-150"
-            aria-label="GitHub Profile (opens in new tab)"
-          >
-            <Github className="w-4 h-4" />
-          </a>
+          <button ref={menuButton} type="button" className="glass-icon-button md:hidden"
+            aria-label={isOpen ? 'Close navigation' : 'Open navigation'}
+            aria-expanded={isOpen} aria-controls="mobile-nav" onClick={() => setIsOpen(!isOpen)}>
+            {isOpen ? <X aria-hidden="true" size={19} /> : <Menu aria-hidden="true" size={19} />}
+          </button>
         </div>
-
-        {/* Mobile Hamburger Button */}
-        <button
-          type="button"
-          onClick={() => setIsOpen(!isOpen)}
-          className="md:hidden p-2 text-text-muted hover:text-accent-mint rounded-lg border border-border hover:border-accent-mint focus-visible:ring-2 focus-visible:ring-accent-mint transition-colors"
-          aria-expanded={isOpen}
-          aria-controls="mobile-nav"
-          aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
-        >
-          {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
+        <div id="mobile-nav" hidden={!isOpen} className="glass-navbar mobile-menu inset-x-0 top-full mt-3 space-y-1 p-2 md:hidden">
+          {links}
+        </div>
       </nav>
-
-      {/* Mobile Nav Menu */}
-      {isOpen && (
-        <div
-          id="mobile-nav"
-          className="md:hidden bg-surface border-b border-border px-4 py-4 space-y-3"
-        >
-          {personalData.navLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              onClick={closeMenu}
-              className="block font-mono text-sm text-text-muted hover:text-accent-mint py-2 px-3 rounded hover:bg-background transition-colors"
-            >
-              <span className="text-accent-mint opacity-60 mr-2">&gt;</span>
-              {link.label}
-            </a>
-          ))}
-          <div className="pt-2 border-t border-border flex items-center justify-between gap-3">
-            <a
-              href={personalData.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={closeMenu}
-              className="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded text-xs font-mono font-medium text-accent-mint border border-accent-mint/40 hover:bg-accent-mint/10"
-            >
-              <FileText className="w-4 h-4" />
-              <span>Resume</span>
-            </a>
-            <a
-              href={personalData.socialLinks.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={closeMenu}
-              className="p-2 rounded text-text-muted hover:text-accent-mint border border-border hover:border-accent-mint"
-              aria-label="GitHub Profile"
-            >
-              <Github className="w-5 h-5" />
-            </a>
-          </div>
-        </div>
-      )}
     </header>
   );
 }
