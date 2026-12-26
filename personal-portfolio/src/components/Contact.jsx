@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Mail, Github, Linkedin, FileText, Copy, Check, ExternalLink, Code } from 'lucide-react';
+import { Mail, Github, Linkedin, FileText, Copy, Check, ExternalLink, Code, ChefHat } from 'lucide-react';
 import { personalData } from '../data/content';
 
 export default function Contact() {
@@ -74,7 +74,7 @@ export default function Contact() {
             </div>
           </div>
 
-          {/* Direct Links: GitHub, LinkedIn, LeetCode, Resume */}
+          {/* Resume and social profiles */}
           <div className="pt-4 border-t border-border flex flex-wrap items-center gap-4">
             {/* Resume Button */}
             <a
@@ -122,6 +122,16 @@ export default function Contact() {
             >
               <Code className="w-4 h-4" />
               <span>LeetCode</span>
+            </a>
+            <a
+              href={personalData.socialLinks.codechef}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="glass-button"
+              aria-label="Visit Sarthak Surale's CodeChef Profile"
+            >
+              <ChefHat size={16} aria-hidden="true" />
+              CodeChef
             </a>
           </div>
         </div>

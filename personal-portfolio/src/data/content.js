@@ -11,7 +11,7 @@ export const personalData = {
   tagline: "// CSE @ IIIT Vadodara",
   headline: "Hi, I'm Sarthak Surale.",
   shortBio:
-    "B.Tech Computer Science and Engineering student at IIIT Vadodara building real-time web applications, document question-answering tools, and interactive simulations.",
+    "Computer Science student at IIIT Vadodara building distributed systems, AI-powered applications and real-time experiences.",
   location: "Gandhinagar, Gujarat, India",
   email: "sarthaksurale23@gmail.com",
   phone: "+91-9960257177",
@@ -21,6 +21,7 @@ export const personalData = {
     github: "https://github.com/Sarthak-2329",
     linkedin: "https://www.linkedin.com/in/sarthak-surale-b1a739358/",
     leetcode: "https://leetcode.com/u/Sarthak_Surale",
+    codechef: "https://www.codechef.com/users/sarthaksurale",
   },
 
   // Terminal card interactive command outputs
@@ -79,13 +80,13 @@ export const personalData = {
       metric: "800+ LeetCode Problems",
       context: "Solved 735 problems in C++. The overall total includes 110+ dynamic programming and 50+ SQL problems. Earned the 356 Days badge.",
       badge: "LeetCode Rating 1768",
-      link: "https://leetcode.com/u/Sarthak_Surale",
+      profile: "leetcode",
     },
     {
       metric: "3-Star on CodeChef",
       context: "Reached a peak rating of 1615 across 10 contests.",
       badge: "CodeChef Peak Rating 1615",
-      link: "https://www.codechef.com/users/sarthaksurale",
+      profile: "codechef",
     },
   ],
 
@@ -109,19 +110,21 @@ export const personalData = {
   projects: [
     {
       id: "rag-document-parser",
-      title: "RAG Document Q&A with Citations",
+      title: "RAG Document Q&A",
       category: "Applied AI & Search",
       tag: "// APPLIED AI & SEARCH",
-      oneLiner:
+      oneLiner: "Ask questions across documents and trace each answer back to the passages that support it.",
+      problem: "Readers need to verify an answer without searching every uploaded file for the original passage.",
+      overview:
         "Upload PDF, DOCX, TXT, or Markdown files and ask questions that return answers with citations to the source material.",
       bullets: [
-        "Built a Next.js workspace and FastAPI backend that streams answers with page-level citations over server-sent events.",
-        "Combined Chroma vector search and BM25 using reciprocal rank fusion, with optional MiniLM reranking.",
-        "In synthetic benchmarks, hybrid search improved complete evidence in the top five from 35/40 to 40/40. Reranking improved the held-out result from 12/16 to 15/16.",
-        "Added SHA-256 deduplication, background ingestion with progress tracking, and document replacement and deletion across both search indexes.",
-        "Implemented follow-up query rewriting and an LLM provider layer with retries, fallback, and caching. Used pytest and GitHub Actions to catch retrieval regressions.",
+        "FastAPI streams answers and page-level citations to a Next.js workspace over server-sent events.",
+        "Reciprocal rank fusion combines Chroma vector matches with BM25 keyword results. An optional MiniLM reranker selects the most relevant passages.",
+        "Background jobs report ingestion progress and use SHA-256 to detect duplicate uploads. Replacing or deleting a file updates both indexes.",
+        "The service rewrites follow-up questions and handles retries, provider fallback and caching. Retrieval tests run with pytest in GitHub Actions.",
       ],
-      techStack: ["Python", "FastAPI", "Next.js", "ChromaDB", "BM25", "MiniLM", "Docker Compose"],
+      evidence: "In synthetic retrieval tests, hybrid search raised complete evidence in the top five passages from 35/40 to 40/40 on the tuning set. MiniLM reranking improved the held-out result from 12/16 to 15/16.",
+      techStack: ["Python", "FastAPI", "Next.js", "ChromaDB", "BM25", "MiniLM", "Docker Compose", "pytest", "GitHub Actions"],
       links: {
         github: "https://github.com/Sarthak-2329/Projects/tree/main/RAG_Document_parser",
         demo: null,
@@ -129,43 +132,54 @@ export const personalData = {
     },
     {
       id: "hierarchical-tenant-configuration",
-      title: "Hierarchical Tenant Configuration with Live Propagation",
+      title: "ConfigHub",
       category: "Multi-Tenant Systems",
       tag: "// MULTI-TENANT SYSTEMS",
-      oneLiner:
-        "A configuration system for tenant hierarchies that propagates settings changes live.",
-      techStack: [],
+      oneLiner: "Manage settings across tenant hierarchies with local overrides, inheritance and live updates.",
+      overview: "ConfigHub lets teams trace where a setting comes from, preview who a change affects and publish a reviewed revision.",
+      problem: "Changing a shared booking cutoff should update every inheriting environment while preserving local exceptions.",
+      bullets: [
+        "A typed resolver applies the closest override in the tenant hierarchy and falls back to the catalog default.",
+        "The React console previews changes and flags competing edits. The Express API checks access before publishing a revision and its audit record together.",
+        "PostgreSQL stores live values in normalized tables and history as JSONB snapshots. A restore creates a new revision.",
+        "Scoped server-sent events notify the console and Node.js SDK of changes. The SDK uses conditional requests to refresh its view.",
+      ],
+      evidence: "In 12 local synthetic runs, 144 pairs of competing publishes each produced one commit and one expected conflict. A workspace lock serializes writes.",
+      techStack: ["TypeScript", "React", "Node.js", "PostgreSQL", "Express", "SSE", "Docker Compose", "Caddy"],
       links: {
-        github: "https://github.com/Sarthak-2329/Hierarchical_Tenant_Configuration_with_Live_Propagation",
+        github: "https://github.com/Sarthak-2329/ConfigHub",
         demo: null,
       },
     },
     {
       id: "scalable-chat",
-      title: "Scalable Real-Time Chat Application",
+      title: "Real-Time Chat",
       category: "Full-Stack & Distributed Systems",
       tag: "// FULL-STACK & SYSTEMS",
-      oneLiner:
-        "End-to-end encrypted real-time messaging platform scaled across multiple Node.js instances with Redis Pub/Sub, BullMQ job queues, and Docker containerization.",
+      oneLiner: "Send encrypted direct messages and track delivery and read receipts across multiple servers.",
+      problem: "People connected to different servers need consistent message delivery, presence and read status.",
+      overview: "The chat app supports private and group conversations with live presence, typing indicators and read receipts.",
       bullets: [
-        "Architected full-stack real-time messaging platform supporting DMs and group conversations with typing indicators, read receipts, and live presence tracking.",
-        "Implemented end-to-end encryption for direct messages via X25519 key exchange and AES-256-GCM, ensuring the server persists only ciphertext and never plaintext or keys.",
-        "Scaled Socket.io across Node.js instances using Redis Pub/Sub, tracked sent, delivered, and read states, and used a compound MongoDB index for cursor pagination.",
-        "Moved transactional email delivery into BullMQ and Redis background jobs with automatic retries and exponential backoff.",
-        "Automated linting and tests on every push with GitHub Actions, Vitest, Supertest, and in-memory MongoDB, and packaged the stack with Docker Compose.",
-        "Added structured logging and Prometheus-format metrics. Measured 58+ requests per second with a 0% error rate in k6 tests under concurrent load with active WebSocket sessions.",
+        "Direct messages use X25519 key exchange and AES-256-GCM for end-to-end encryption. The server stores the encrypted message body.",
+        "Redis Pub/Sub connects Socket.io across Node.js instances. The app tracks sent, delivered and read states, and a compound MongoDB index supports cursor pagination.",
+        "BullMQ workers deliver transactional email through Redis-backed jobs with automatic retries and exponential backoff.",
+        "Docker Compose packages the services. GitHub Actions runs linting and tests on every push using Vitest, Supertest and in-memory MongoDB.",
+        "Structured logs and Prometheus-format metrics expose runtime behavior.",
       ],
+      evidence: "A local k6 test with active WebSocket sessions reached 58.37 HTTP requests per second with 0 errors in 1,840 requests. The test used one Node.js process and in-memory MongoDB.",
       techStack: [
         "React",
         "Node.js",
-        "Express",
         "Socket.io",
-        "MongoDB",
         "Redis",
+        "Express",
+        "MongoDB",
         "BullMQ",
         "Docker",
         "Vitest",
         "k6",
+        "Supertest",
+        "GitHub Actions",
       ],
       links: {
         github: "https://github.com/Sarthak-2329/Projects/tree/main/chat-application",
@@ -177,14 +191,16 @@ export const personalData = {
       title: "VR Physics Lab",
       category: "Virtual Reality & Simulation",
       tag: "// VR & SIMULATION",
-      oneLiner:
-        "Interactive virtual reality physics lab simulating mechanical systems with real-time parameter controls, UI sliders, and modular experiment prefabs.",
+      oneLiner: "Explore mechanics and optics in a virtual reality lab with adjustable experimental controls.",
+      problem: "Students need a way to repeat experiments and vary parameters when physical equipment is unavailable.",
+      overview: "Students use VR controllers to adjust a virtual apparatus and see how the measurements change across eight experiment stations.",
       bullets: [
-        "Developed an interactive virtual reality-based physics laboratory to simulate experiments including pendulum motion, inclined plane mechanics, and spring-mass systems.",
-        "Implemented real-time physics simulations with dynamic adjustable parameters using integrated UI controls such as sliders and buttons.",
-        "Designed modular experiment prefabs to enable scalable, decoupled addition of new scientific simulation modules.",
+        "Pendulums, inclined planes and spring-mass systems have their own adjustable parameters and measurement displays.",
+        "Sliders and buttons in the virtual scene update the simulation in real time through the XR Interaction Toolkit.",
+        "Each experiment is a modular Unity prefab, so new stations can be added independently.",
+        "The lab combines Unity physics with analytical calculations for experiments such as refraction and wave interference.",
       ],
-      techStack: ["Unity", "C#", "VR Interaction", "Physics Simulation"],
+      techStack: ["Unity", "C#", "OpenXR", "XR Interaction Toolkit", "PhysX", "Blender", "VR Interaction", "Physics Simulation"],
       links: {
         github: "https://github.com/Sarthak-2329/UnityProject",
         demo: null, // Add demo video or WebGL build link if available
@@ -232,10 +248,11 @@ export const personalData = {
   ],
 
   navLinks: [
-    { label: "About", href: "#about" },
     { label: "Projects", href: "#projects" },
-    { label: "Skills", href: "#skills" },
+    { label: "About", href: "#about" },
     { label: "Experience", href: "#experience" },
+    { label: "Skills", href: "#skills" },
+    { label: "Achievements", href: "#achievements" },
     { label: "Contact", href: "#contact" },
   ],
 };

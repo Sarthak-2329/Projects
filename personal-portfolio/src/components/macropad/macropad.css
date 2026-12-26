@@ -1,0 +1,98 @@
+.macropad {
+  min-width: 0;
+  width: min(100%, 34rem);
+  margin-inline: auto;
+}
+
+.pad-stage {
+  position: relative;
+  aspect-ratio: 1;
+  isolation: isolate;
+}
+
+.pad-ready::before {
+  content: "";
+  position: absolute;
+  inset: auto 12% 5%;
+  height: 24%;
+  transform: rotate(12deg);
+  background: radial-gradient(ellipse, rgb(220 160 87 / calc(.12 * var(--ambient-intensity))), transparent 70%);
+  pointer-events: none;
+}
+
+.pad-controls {
+  position: absolute;
+  inset: 0;
+}
+
+.pad-ready [data-control] {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  aspect-ratio: 1;
+  border-radius: 15%;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pad-ready .pad-dial {
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.pad-dial:active { cursor: grabbing; }
+.pad-ready [data-control]:focus-visible { outline-color: var(--key-color, var(--accent-gold)); }
+.pad-checking .pad-controls, .pad-loading .pad-controls { visibility: hidden; }
+
+.pad-caption {
+  position: relative;
+  margin-top: -1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding-inline: 3.25rem;
+  color: var(--text-muted);
+  font-size: .875rem;
+  text-align: center;
+}
+.pad-fallback + .pad-caption { margin-top: 0; }
+.pad-caption-label { animation: caption-in 180ms ease-out; }
+@keyframes caption-in {
+  from { opacity: .25; transform: translateY(2px); }
+}
+
+.pad-caption button {
+  position: absolute;
+  right: max(0px, 12% - 2.5rem);
+  color: var(--accent-gold);
+}
+
+.pad-fallback .pad-controls {
+  display: grid;
+  align-content: center;
+  gap: .6rem;
+}
+.pad-fallback button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+  text-align: left;
+  padding: .75rem 1rem;
+  color: var(--key-color);
+  border: 1px solid var(--glass-border);
+  border-radius: .875rem;
+  background: var(--glass-background);
+}
+.pad-fallback svg { flex: none; }
+.pad-fallback input { max-width: 48%; accent-color: var(--accent-gold); }
+.pad-fallback [data-control] { transform: none !important; width: 100% !important; }
+.pad-fallback { min-height: 21rem; }
+
+@media (max-width: 1023px) {
+  .macropad { width: min(100%, 27rem); }
+}

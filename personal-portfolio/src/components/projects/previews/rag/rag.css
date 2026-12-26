@@ -1,0 +1,258 @@
+.rag-stage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: .5em;
+  padding: clamp(6px, 1.6cqw, 10px) 3% 3.1%;
+}
+.rag-stage :is(button, select) { touch-action: manipulation; }
+.rag-stage :focus-visible, .rag-suggestions:focus-within {
+  outline: 2px solid var(--project-accent);
+  outline-offset: -2px;
+}
+.rag-toolbar, .rag-toolbar > :is(button, label), .pdf-heading, .pdf-nav,
+.rag-answer-label, .rag-citations, .rag-citations button {
+  display: flex;
+  align-items: center;
+  gap: .5em;
+}
+.rag-toolbar { font-size: .92em; white-space: nowrap; }
+.rag-toolbar > span { margin-right: auto; font-weight: 500; }
+.rag-toolbar > :is(button, label) {
+  min-height: 34px;
+  padding-inline: .85em;
+  border: 1px solid var(--glass-border);
+  border-radius: 99px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.rag-toolbar .rag-reset { width: 34px; padding: 0; }
+.rag-toolbar .rag-run, .rag-citations button {
+  background: var(--wash);
+  color: var(--project-accent);
+  border: 1px solid var(--rim);
+}
+.rag-suggestions { position: relative; background: #ffffff07; }
+.rag-suggestions select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+}
+.rag-toolbar > :is(button, label):hover, .rag-citations button:hover {
+  border-color: var(--project-accent);
+}
+.rag-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 46fr) 8% minmax(0, 46fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  min-height: 0;
+}
+.pdf-sheet, .qa-panel {
+  --inset: clamp(8px, 2.5cqw, 14px);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  font-size: clamp(11.5px, 2.5cqw, 13.5px);
+  line-height: 1.42;
+  background: var(--smoke);
+  border: 1px solid #ffffff24;
+  border-radius: 1em;
+  box-shadow: 0 9px 22px #0005, inset 0 1px 0 #ffffff0a;
+  color: var(--text-primary);
+}
+.pdf-sheet {
+  background: linear-gradient(125deg, #35333e, #1c1c24);
+  border-radius: .65em;
+  box-shadow: -3px 3px #22222a, -4px 4px #ffffff24, 0 12px 24px #0005;
+}
+.pdf-heading, .rag-answer-label { font-weight: 500; }
+.pdf-heading { padding: .62em var(--inset); border-bottom: 1px solid #ffffff19; }
+button.pdf-heading { width: 100%; border-radius: .65em .65em 0 0; }
+button.pdf-heading:hover { background: var(--wash); }
+button.pdf-heading svg:last-child { margin-left: auto; }
+.pdf-heading svg, .rag-answer-label svg, .rag-citations svg {
+  color: var(--project-accent);
+  width: 1.12em;
+  height: 1.12em;
+  flex-shrink: 0;
+}
+.pdf-sheet strong { padding: .65em var(--inset) .32em; font-weight: 600; }
+.pdf-body, .qa-answer p, .rag-question textarea {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #c5a0eb55 transparent;
+}
+.pdf-body {
+  position: relative;
+  flex: 1;
+  margin-inline: calc(var(--inset) * .5) 2px;
+  padding: .25em calc(var(--inset) * .5);
+  color: #c4c0ce;
+}
+.pdf-body p + p { margin-top: .6em; }
+.pdf-body mark {
+  color: #f5eaff;
+  background: #b98aea4a;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: .08em .1em;
+  border-radius: 2px;
+}
+.pdf-nav {
+  justify-content: space-between;
+  gap: 0;
+  margin: .35em .25em 0;
+  border-top: 1px solid #ffffff16;
+  font-size: .9em;
+  color: #d6cfe2;
+  white-space: nowrap;
+}
+.pdf-nav button { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; }
+.pdf-nav button:hover:not(:disabled), .rag-question button:hover { background: var(--wash); }
+.pdf-nav button:disabled { opacity: .32; }
+.pdf-nav svg { width: 16px; height: 16px; }
+.qa-panel { height: 90%; border-color: var(--rim); }
+.rag-question {
+  display: flex;
+  align-items: center;
+  gap: .3em;
+  padding: .5em .55em .5em var(--inset);
+}
+.rag-question textarea {
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 500;
+  min-width: 0;
+  flex: 1;
+  resize: none;
+  padding: .2em;
+  border-radius: .35em;
+  scroll-margin-block: 6rem;
+}
+.rag-question button {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  background: #c5a0eb24;
+  color: var(--project-accent);
+  border: 1px solid var(--rim);
+}
+.rag-question svg { width: 16px; height: 16px; }
+.qa-answer {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: .75em var(--inset);
+  background: linear-gradient(140deg, var(--wash), transparent);
+  border-top: 1px solid #ffffff1c;
+  border-radius: 0 0 1em 1em;
+}
+.rag-answer-label { color: var(--project-accent); font-size: .94em; }
+.qa-answer p { flex: 1; margin-block: .4em; min-height: 0; }
+.rag-citations { min-height: 30px; flex-wrap: wrap; }
+.rag-citations:empty { min-height: 0; }
+.rag-citations button {
+  flex: none;
+  min-width: 26px;
+  justify-content: center;
+  padding: .3em .65em;
+  min-height: 30px;
+  border-radius: .6em;
+  font-size: .9em;
+  font-weight: 500;
+}
+.rag-citations button[aria-current] { background: #b58ee42e; }
+.citation-path { width: 100%; height: 100%; overflow: visible; z-index: 1; pointer-events: none; }
+.citation-path circle { fill: currentColor; }
+.citation-path path { fill: none; stroke: currentColor; stroke-width: 1.45; }
+.rag-trace { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .rag-emphasis { animation: rag-evidence 850ms ease-out; }
+  .rag-trace {
+    stroke-dasharray: .35 1.2;
+    animation: rag-pulse 550ms ease-out;
+    filter: drop-shadow(0 0 2px var(--project-accent));
+  }
+}
+@keyframes rag-evidence {
+  20% { background: #ac7bd590; box-shadow: 0 0 8px #ba8fea44; }
+}
+@keyframes rag-pulse {
+  0% { opacity: 0; stroke-dashoffset: .35; }
+  18%, 78% { opacity: 1; }
+  100% { opacity: 0; stroke-dashoffset: -1; }
+}
+@container (max-width: 400px) {
+  .rag-stage { padding-inline: 2.6%; padding-bottom: 11px; }
+  .rag-toolbar { gap: .32em; }
+  .rag-toolbar > :is(.rag-run, label) { padding-inline: .6em; }
+  .rag-toolbar .rag-run svg { display: none; }
+  .rag-workspace { grid-template-columns: minmax(0, 47fr) 6% minmax(0, 47fr); }
+  .qa-panel { height: 100%; }
+  .rag-question { gap: 0; padding: .35em; }
+  .rag-question textarea { height: 4.72em; }
+  .qa-answer { padding-block: .5em; }
+  .rag-citations { gap: 3px; }
+  .rag-citations button { padding-inline: .45em; }
+  .rag-citations button:not(:only-child) svg { display: none; }
+  .pdf-nav button { width: 28px; }
+}
+@container (max-width: 285px) {
+  .rag-toolbar { font-size: 10px; }
+  .rag-toolbar > :is(.rag-run, label) { padding-inline: .35em; }
+  .rag-suggestions svg { display: none; }
+  .rag-workspace { grid-template-columns: minmax(0, 1fr) 5% minmax(0, 1fr); }
+  .pdf-sheet, .qa-panel { --inset: 5px; font-size: 11px; }
+  .pdf-nav { margin-inline: 0; font-size: 9px; }
+  .pdf-nav button { width: 24px; }
+}
+
+/* Expand the same demo without changing the project grid's dimensions. */
+html:has(.rag-reader[open]) { overflow: hidden; scrollbar-gutter: stable; }
+.rag-reader {
+  container-type: inline-size;
+  width: min(48rem, 100% - 1.5rem);
+  max-width: none;
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  background: #101014;
+  box-shadow: 0 30px 80px #0009;
+  color: var(--project-accent);
+}
+.rag-reader::backdrop { background: #030306bf; backdrop-filter: blur(7px); }
+.rag-reader header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 3% 0;
+  color: var(--text-primary);
+}
+.rag-reader h4 { font-size: 1.125rem; font-weight: 500; }
+.rag-reader .rag-stage { height: clamp(360px, 56dvh, 460px); gap: 1em; }
+.rag-reader :is(.pdf-sheet, .qa-panel) { height: 100%; font-size: 1rem; }
+.rag-reader :is(.rag-toolbar > label, button) { min-height: 40px; }
+.rag-reader :is(.rag-reset, .pdf-nav button, .rag-question button) { width: 40px; }
+.rag-reader .rag-question textarea { height: 3.3em; }
+@container (max-width: 620px) {
+  .rag-reader .rag-stage { height: clamp(530px, 100dvh - 6rem, 670px); }
+  .rag-reader .rag-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) 28px minmax(0, 1fr);
+  }
+  .rag-reader .rag-toolbar { font-size: clamp(10px, 3.25cqw, 14px); }
+}

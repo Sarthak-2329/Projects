@@ -1,0 +1,209 @@
+.preview-stage.config-stage {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  padding: clamp(6px, 1.6cqw, 10px) 2% 0;
+  background-image: radial-gradient(circle, #c7efea19 .7px, transparent 1px),
+    radial-gradient(ellipse at center, var(--wash), transparent 78%);
+  background-size: 14px 14px, auto;
+}
+.config-toolbar, .setting-name, .config-run, .scope-node, .scope-node small {
+  display: flex;
+  align-items: center;
+}
+.config-toolbar {
+  width: 100%;
+  gap: .55em;
+  margin-bottom: .42em;
+  padding-inline: 1%;
+}
+.setting-name { gap: .6em; font-size: .9em; }
+.config-run {
+  gap: .45em;
+  margin-left: auto;
+  padding-inline: .85em;
+  border-radius: 99px;
+  background: var(--wash);
+  border: 1px solid var(--rim);
+  font-size: .92em;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.config-run svg { width: 1em; height: 1em; }
+.config-toolbar button { min-height: 34px; }
+.config-toolbar .config-reset { width: 34px; color: var(--text-secondary); }
+.config-feedback {
+  min-height: 32px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: .88em;
+  line-height: 1.16;
+  color: #bdd0c9;
+  text-wrap: balance;
+}
+.scope-node {
+  position: relative;
+  justify-content: center;
+  gap: .65em;
+  padding: .38em .9em;
+  min-height: 34px;
+  border-radius: .75em;
+  background: var(--smoke);
+  box-shadow: inset 0 1px 0 #ffffff0c, 0 4px 10px #0004;
+  border: 1px solid #ffffff24;
+  font-weight: 500;
+  color: var(--text-primary);
+  transition: border-color var(--motion), box-shadow var(--motion);
+}
+.scope-node svg { width: 1.1em; height: 1.1em; color: var(--project-accent); }
+.scope-node strong { font-weight: 600; color: var(--project-accent); font-variant-numeric: tabular-nums; }
+.scope-node:not(.child-node) strong { padding-left: .8em; border-left: 1px solid #ffffff26; }
+.scope-node small { gap: .28em; color: #c5d2cf; }
+.scope-node .config-pencil { width: .9em; height: .9em; color: #b8c8c2; }
+.org-node { border-color: var(--rim); background: linear-gradient(var(--wash), #ffffff04), #141e1c; }
+.local-node { border-color: var(--rim); }
+.local-node small, .local-node small svg { color: var(--accent-gold); }
+.scope-link { width: 10px; flex: 1; }
+.scope-branches { width: 100%; flex: 1.65; }
+.scope-link, .scope-branches { min-height: 0; height: 0; fill: none; stroke: currentColor; overflow: visible; }
+.config-wire { vector-effect: non-scaling-stroke; stroke-width: 1.25; opacity: .72; }
+.scope-children { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+.child-node {
+  width: min(94%, 10.5em);
+  justify-self: center;
+  flex-direction: column;
+  padding: .46em 0;
+  gap: .12em;
+}
+.child-node strong { font-size: 1.25em; line-height: 1.32; }
+.child-node .config-pencil { position: absolute; right: .52em; top: .7em; width: .8em; height: .8em; }
+.config-stage button:focus-visible { outline-color: var(--project-accent); outline-offset: 2px; }
+.scope-node:is(:hover, :focus-visible), .config-run:is(:hover, :focus-visible) {
+  border-color: var(--project-accent);
+  box-shadow: inset 0 0 16px var(--wash);
+}
+.config-stage button { touch-action: manipulation; }
+@container (max-width: 460px) {
+  .child-node .config-pencil { display: none; }
+  .child-node { font-size: clamp(10px, 3.55cqw, 12px); }
+  .child-node small { font-size: 10px; }
+  .config-toolbar { padding-inline: .5%; gap: .4em; }
+  .config-run { padding-inline: .65em; }
+  .config-feedback { font-size: 11px; }
+}
+@container (max-width: 335px) {
+  .setting-name svg, .config-run svg, .org-icon { display: none; }
+  .setting-name { font-size: 10.5px; }
+  .scope-node:not(.child-node) { gap: .5em; padding-inline: .7em; }
+}
+@container (max-width: 278px) {
+  .setting-name { font-size: 9.5px; letter-spacing: -.05em; }
+  .config-toolbar { gap: 3px; }
+  .config-run { padding-inline: .35em; font-size: 10px; }
+  .child-node { font-size: 9.5px; }
+  .config-toolbar .config-reset { width: 30px; min-height: 30px; }
+}
+
+/* Animation is decorative. The resolved value is available immediately. */
+.config-old, .config-pulse, .config-flash { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .config-flash {
+    display: block;
+    position: absolute;
+    inset: -1px;
+    border: 1px solid var(--project-accent);
+    border-radius: inherit;
+    background: var(--wash);
+    box-shadow: 0 0 12px var(--rim);
+    opacity: 0;
+    pointer-events: none;
+    animation: config-highlight 210ms ease-out;
+  }
+  .config-received { animation-duration: 320ms; animation-delay: var(--arrival); }
+  .config-pulse {
+    display: block;
+    stroke: #baffdf;
+    stroke-linecap: round;
+    stroke-width: 3.5;
+    stroke-dasharray: .16 1.2;
+    opacity: 0;
+    filter: drop-shadow(0 0 2px #73dab6);
+    animation: config-travel 310ms linear calc(var(--arrival) - 310ms);
+  }
+  .config-changing { position: relative; display: inline-block; }
+  .config-changing .config-current {
+    display: inline-block;
+    animation: config-enter 145ms ease-out calc(var(--arrival) + 80ms) backwards;
+  }
+  .config-old {
+    display: block;
+    position: absolute;
+    right: 0;
+    top: 0;
+    opacity: 0;
+    animation: config-exit 80ms ease-in var(--arrival) backwards;
+  }
+}
+@keyframes config-highlight { 0%, 100% { opacity: 0; } 25% { opacity: 1; } }
+@keyframes config-travel {
+  0% { stroke-dashoffset: .16; opacity: 0; }
+  12%, 86% { opacity: 1; }
+  100% { stroke-dashoffset: -1; opacity: 0; }
+}
+@keyframes config-enter { from { opacity: 0; transform: translateY(4px); } }
+@keyframes config-exit {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(-4px); }
+}
+
+html:has(.config-editor[open]) { overflow: hidden; scrollbar-gutter: stable; }
+.config-editor {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(21rem, 100% - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  top: clamp(min(13.5rem, 50dvh), var(--config-y), max(50dvh, 100dvh - 13.5rem));
+  left: clamp(11.25rem, var(--config-x), 100% - 11.25rem);
+  transform: translate(-50%, -50%);
+  border-radius: 20px;
+  border: 1px solid var(--rim);
+  color: var(--text-primary);
+  background: linear-gradient(145deg, var(--wash), transparent 55%), #151819;
+  box-shadow: inset 0 1px #ffffff14, 0 20px 60px #0009;
+}
+.config-editor::backdrop { background: #050708aa; backdrop-filter: blur(3px); }
+.config-editor form { padding: 1.25rem; font-size: .875rem; }
+.config-editor h4 { font-size: 1.25rem; font-weight: 600; letter-spacing: -.03em; }
+.config-editor p { color: var(--text-secondary); }
+.config-editor label { display: block; margin: 1rem 0 .4rem; }
+.config-stepper, .config-actions { display: flex; gap: .6rem; }
+.config-stepper input, .config-stepper button {
+  border-radius: .75rem;
+  color: var(--project-accent);
+  border: 1px solid var(--rim);
+  background: var(--wash);
+  height: 44px;
+}
+.config-stepper input { flex: 1; min-width: 0; text-align: center; background: #080c0d88; font-size: 1.125rem; }
+.config-stepper button { flex: 0 0 44px; display: grid; place-items: center; }
+.config-editor button:disabled { opacity: .44; cursor: not-allowed; }
+.config-editor input[aria-invalid="true"] { border-color: var(--accent-coral); }
+#config-hint { margin-top: .4rem; font-size: .8rem; }
+.config-editor .config-error { color: var(--accent-coral); }
+.config-unset { min-height: 44px; display: flex; gap: .5em; align-items: center; color: var(--project-accent); }
+.config-actions { margin-top: .85rem; }
+.config-actions button { flex: 1; }
+@media (max-width: 600px) {
+  .config-editor {
+    top: auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(24rem, 100% - 1.5rem);
+    max-width: none;
+  }
+}
