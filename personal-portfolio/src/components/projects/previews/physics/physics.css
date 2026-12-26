@@ -1,0 +1,233 @@
+.preview-stage.physics-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(154px, 34%);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 2%;
+  padding: clamp(6px, 1.6cqw, 10px) 3% 1.8%;
+  background-image: linear-gradient(#a1d6e509 1px, transparent 1px), linear-gradient(90deg, #a1d6e509 1px, transparent 1px),
+    radial-gradient(ellipse at 42% 55%, var(--wash), transparent 80%);
+  background-size: 24px 24px, 24px 24px, auto;
+}
+.physics-stage button { touch-action: manipulation; }
+.physics-stage :focus-visible { outline: 2px solid var(--project-accent); outline-offset: 1px; }
+.physics-stage button:disabled { opacity: .55; cursor: default; }
+.physics-toolbar, .physics-toolbar button, .instrument h5, .instrument dl > div, .physics-lab header {
+  display: flex;
+  align-items: center;
+  gap: .5em;
+}
+.physics-toolbar {
+  grid-column: 1 / -1;
+  font-size: .92em;
+  font-weight: 500;
+  white-space: nowrap;
+  margin-bottom: .4em;
+}
+.physics-toolbar button {
+  justify-content: center;
+  min-height: 34px;
+  min-width: 34px;
+  border-radius: 99px;
+  color: var(--text-secondary);
+}
+.physics-toolbar button:hover:not(:disabled) { color: var(--text-primary); background: var(--wash); }
+.physics-toolbar .physics-play, .physics-toolbar .physics-run { padding-inline: .85em; }
+.physics-toolbar .physics-play {
+  margin-left: auto;
+  color: var(--text-primary);
+  border: 1px solid var(--glass-border);
+  background: #ffffff07;
+}
+.physics-toolbar .physics-run { border: 1px solid var(--rim); color: var(--project-accent); background: var(--wash); }
+.physics-toolbar .physics-reset { width: 34px; }
+.physics-toolbar button:is(.physics-play, .physics-run):hover { border-color: var(--project-accent); }
+.physics-diagram { position: relative; height: 100%; min-height: 0; }
+.pendulum { display: block; width: 100%; height: 100%; user-select: none; }
+.pendulum-bob, .pendulum-hit { cursor: grab; touch-action: none; }
+.pendulum-bob[data-dragging], .pendulum-bob[data-dragging] .pendulum-hit { cursor: grabbing; }
+.pendulum-bob:is(:hover, :focus-visible, [data-dragging]) { filter: drop-shadow(0 0 6px #83d7df99); }
+.physics-stage .pendulum-bob:focus { outline: none; }
+.pendulum-focus { visibility: hidden; }
+.pendulum-bob:focus-visible .pendulum-focus { visibility: visible; }
+.physics-angle {
+  position: absolute;
+  top: .65em;
+  right: 2%;
+  font-size: .96em;
+  color: var(--project-accent);
+  pointer-events: none;
+}
+.physics-hint {
+  color: #c2cecf;
+  text-align: center;
+  text-wrap: balance;
+  font-size: .89em;
+  line-height: 1.2;
+  min-height: 1.6em;
+}
+.physics-stage .instrument {
+  grid-row: 2 / 4;
+  grid-column: 2;
+  width: 100%;
+  padding: .7em .92em;
+  background: linear-gradient(130deg, #ffffff08, transparent), #131b1ecc;
+  border-color: var(--rim);
+  font-size: .93em;
+}
+.instrument h5 {
+  padding-bottom: .52em;
+  margin-bottom: .52em;
+  color: var(--project-accent);
+  font-weight: 500;
+  border-bottom: 1px solid #ffffff1f;
+}
+.instrument label {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: .12em;
+  cursor: pointer;
+}
+.instrument label + label { margin-top: .2em; }
+.instrument strong, .instrument dd, .instrument dt { white-space: nowrap; }
+.instrument strong, .instrument dd {
+  color: var(--project-accent);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  justify-self: end;
+}
+.instrument dt, .instrument label > span:first-child { color: #c0cbcf; font-size: .93em; }
+.instrument small { color: #c0cbcf; font-size: .86em; }
+.instrument input, .gravity-select { width: 100%; min-width: 0; grid-column: 1 / -1; }
+.instrument input { cursor: pointer; height: 27px; accent-color: var(--project-accent); }
+.gravity-select { position: relative; margin-top: .22em; }
+.gravity-select select {
+  cursor: pointer;
+  height: 32px;
+  width: 100%;
+  appearance: none;
+  background: #ffffff08;
+  border: 1px solid #ffffff24;
+  border-radius: .65em;
+  padding: 0 1.6em 0 .62em;
+}
+.gravity-select option { background: #151e21; }
+.gravity-select svg {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  right: .5em;
+  color: var(--project-accent);
+  pointer-events: none;
+}
+.instrument dl { margin-top: .64em; padding-top: .52em; border-top: 1px solid #ffffff1f; }
+.instrument dl > div { justify-content: space-between; gap: .25em; }
+.instrument dd { font-size: 1.08em; }
+@container (max-width: 395px) {
+  .preview-stage.physics-stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    padding-inline: 2.2%;
+  }
+  .physics-stage .instrument {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-area: 4 / 1;
+    gap: 3%;
+    padding: .44em .65em;
+    align-items: center;
+  }
+  .instrument h5 { display: none; }
+  .instrument label + label, .gravity-select { margin: 0; }
+  .instrument label { grid-template-columns: auto auto; gap: 0; }
+  .instrument label > span:first-child { font-size: .9em; }
+  .instrument strong { font-size: .96em; }
+  .instrument input, .gravity-select select { height: 30px; }
+  .instrument dl { padding: 0 0 0 .55em; border: 0; border-left: 1px solid #ffffff1f; margin: 0; }
+  .instrument dl > div { flex-direction: column; }
+  .instrument dd { line-height: 30px; font-size: 1.18em; }
+  .physics-angle { right: 0; top: .15em; }
+  .physics-hint { min-height: 1.7em; }
+}
+@container (max-width: 365px) {
+  .physics-toolbar { gap: .35em; }
+  .physics-toolbar .physics-play { padding: 0; }
+  .physics-play span { display: none; }
+  .physics-stage:not(.physics-expanded) .gravity-label { display: none; }
+  .physics-stage:not(.physics-expanded) .gravity-label + strong {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+}
+@container (max-width: 285px) {
+  .physics-toolbar { font-size: 10px; gap: .18em; }
+  .physics-toolbar button, .physics-toolbar .physics-reset { min-width: 30px; width: 30px; min-height: 32px; }
+  .physics-toolbar .physics-run { width: auto; padding-inline: .55em; }
+  .physics-run svg { display: none; }
+  .physics-stage .instrument { font-size: 10px; gap: 2%; padding-inline: .45em; }
+  .instrument dl { padding-left: .3em; }
+  .gravity-select select { padding-left: .32em; }
+  .instrument dt { white-space: normal; text-align: center; max-width: 4.2em; }
+  .instrument dd { line-height: 1.2; }
+}
+html:has(.physics-lab[open]) { overflow: hidden; scrollbar-gutter: stable; }
+.physics-lab {
+  container-type: inline-size;
+  width: min(52rem, 100% - 1.5rem);
+  max-width: none;
+  max-height: calc(100dvh - 1.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: 0;
+  background: #101417;
+  color: var(--project-accent);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  box-shadow: 0 30px 80px #0009;
+}
+.physics-lab::backdrop { background: #030306bf; backdrop-filter: blur(7px); }
+.physics-lab header {
+  justify-content: space-between;
+  padding: 10px 3%;
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.physics-lab .physics-stage {
+  height: clamp(416px, 57dvh, 530px);
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 32%);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  font-size: .98rem;
+}
+.physics-lab .physics-toolbar button { min-width: 40px; min-height: 40px; }
+.physics-lab .instrument { display: block; grid-area: 2 / 2 / 4; padding: 1em; font-size: .92rem; }
+.physics-lab .instrument h5 { display: flex; }
+.physics-lab .instrument label { margin-top: .6em; }
+.physics-lab .instrument small { display: inline; }
+.physics-lab .instrument input, .physics-lab select { height: 36px; }
+.physics-lab .instrument dl {
+  margin-top: .5em;
+  padding: .5em 0 0;
+  border: none;
+  border-top: 1px solid #ffffff1f;
+}
+.physics-lab .instrument dl > div { flex-direction: row; }
+.physics-lab .instrument dt { max-width: none; }
+.physics-lab .instrument dd { font-size: 1em; line-height: 1.75; }
+.physics-notes { font-size: .9rem; line-height: 1.5; padding: 1rem 3%; color: var(--text-secondary); }
+.physics-notes p + p { margin-top: .5em; }
+@container (max-width: 620px) {
+  .physics-lab .physics-stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    height: clamp(512px, 74dvh, 630px);
+  }
+  .physics-lab .physics-toolbar { font-size: .78rem; }
+  .physics-lab .instrument { grid-area: 4 / 1; padding: .55em .85em; }
+  .physics-lab .instrument h5 { display: none; }
+  .physics-lab .instrument label { margin: 0; }
+  .physics-lab .instrument input, .physics-lab select { height: 32px; }
+  .physics-lab .instrument dl { padding-top: .3em; margin-top: .3em; }
+}

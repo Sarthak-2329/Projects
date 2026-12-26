@@ -1,95 +1,101 @@
-import React, { useId } from 'react';
-import { Activity } from 'lucide-react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { Expand, Pause, Play, RotateCcw, Square, X } from 'lucide-react';
+import PendulumApparatus from './physics/PendulumApparatus';
+import PendulumControls from './physics/PendulumControls';
+import { caption } from './physics/experiment';
+import usePendulumSimulation from './physics/usePendulumSimulation';
+import './physics/physics.css';
 
-const readings = [
-  ['Length', '1.0', 'm'],
-  ['Gravity', '9.81', 'm/s²'],
-  ['Period', '2.01', 's'],
-];
-
-// Both the trajectory and the string use the same pivot and radius in viewBox units.
-const pivot = { x: 182, y: 49 };
-const radius = 154;
-function point(degrees, length = radius) {
-  const angle = degrees * Math.PI / 180;
-  return [pivot.x + length * Math.sin(angle), pivot.y + length * Math.cos(angle)];
-}
-
-function Pendulum({ angle }) {
-  const id = useId();
-  const paint = (name) => `url(#${id}-${name})`;
-  const [x, y] = point(angle);
+function Experiment({ simulation, expand, openButton }) {
+  const { view, act, stage, apparatus, angle, measured } = simulation;
+  const { settings, playing, dragging, step } = view;
+  const running = step !== null;
   return (
-    <svg className="pendulum" viewBox="0 0 320 275" role="img" aria-label="Pendulum suspended from a steel stand with a dotted path">
-      <defs>
-        <linearGradient id={id + '-metal'}>
-          <stop stopColor="#343c40" /><stop offset=".14" stopColor="#819096" />
-          <stop offset=".32" stopColor="#e2e7e7" /><stop offset=".55" stopColor="#869195" />
-          <stop offset=".84" stopColor="#363f45" /><stop offset="1" stopColor="#57666c" />
-        </linearGradient>
-        <linearGradient id={id + '-arm'} x2="0" y2="1">
-          <stop stopColor="#d6dedf" /><stop offset=".22" stopColor="#9faeb1" />
-          <stop offset=".65" stopColor="#495458" /><stop offset="1" stopColor="#1c2429" />
-        </linearGradient>
-        <linearGradient id={id + '-base'} x2="1" y2=".12">
-          <stop stopColor="#242a2d" /><stop offset=".12" stopColor="#566267" />
-          <stop offset=".6" stopColor="#2a3136" /><stop offset="1" stopColor="#101517" />
-        </linearGradient>
-        <radialGradient id={id + '-glass'} cx=".32" cy=".24" r=".78">
-          <stop stopColor="#eaffff" /><stop offset=".12" stopColor="#91e8ee" />
-          <stop offset=".32" stopColor="#4299a6" /><stop offset=".65" stopColor="#12434f" />
-          <stop offset=".83" stopColor="#1d5862" /><stop offset="1" stopColor="currentColor" />
-        </radialGradient>
-        <radialGradient id={id + '-shadow'}>
-          <stop stopOpacity=".9" /><stop offset="1" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <ellipse cx="90" cy="250" rx="106" ry="19" fill={paint('shadow')} />
-      <ellipse cx={x} cy="246" rx="36" ry="7" fill={paint('shadow')} />
-      <path d="M17 237H150V249Q150 254 145 254H22Q17 254 17 249Z" fill={paint('base')} stroke="#495053" />
-      <path d="M17 237L37 223H132L150 237Z" fill={paint('arm')} />
-      <path d="M19 237H148" stroke="#9cadb2" />
-      <rect x="47" y="218" width="37" height="14" rx="3" fill={paint('metal')} />
-      <rect x="60" y="24" width="11" height="196" rx="3" fill={paint('metal')} />
-      <rect x="38" y="44" width="164" height="10" rx="4" fill={paint('arm')} />
-      <rect x="52" y="34" width="27" height="30" rx="4" fill={paint('base')} stroke="#829194" />
-      <circle cx="65" cy="49" r="7" fill={paint('arm')} />
-      <path d="M62 51L68 47" stroke="#252c31" strokeWidth="2" />
-      <path d={`M${point(-38)} A${radius} ${radius} 0 0 0 ${point(38)}`} fill="none"
-        stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray="1 6" opacity=".8" />
-      <path d="M182 49V203" stroke="#d4edf1" strokeDasharray="4 5" opacity=".32" />
-      {Array.from({ length: 15 }, (_, i) => {
-        const a = (i - 7) * 5;
-        return <path key={a} d={`M${point(a, 161)}L${point(a, a % 15 ? 165 : 170)}`} stroke="currentColor" opacity=".52" />;
-      })}
-      <line x1={pivot.x} y1={pivot.y} x2={x} y2={y} stroke="#d1dddf" strokeWidth="1.6" />
-      <circle cx={pivot.x} cy={pivot.y} r="10" fill={paint('arm')} stroke="#a6b1b5" />
-      <circle cx={pivot.x} cy={pivot.y} r="5" fill="#233137" stroke="currentColor" />
-      <g transform={`translate(${x} ${y})`}>
-        <rect x="-4" y="-28" width="8" height="10" rx="2" transform={`rotate(${-angle})`} fill={paint('metal')} />
-        <circle r="22" fill={paint('glass')} stroke="#bdfbff" strokeWidth=".8" />
-        <ellipse cx="-7" cy="-12" rx="7" ry="3" transform="rotate(-28 -7 -12)" fill="#fff" opacity=".8" />
-        <path d="M-10 15Q6 24 17 6" fill="none" stroke="#b7ffff" strokeWidth="1.4" opacity=".72" />
-      </g>
-    </svg>
+    <div className={'preview-stage physics-stage' + (expand ? '' : ' physics-expanded')} ref={stage}>
+      <div className="physics-toolbar">
+        <span>Local demo</span>
+        {expand && <button type="button" aria-label="Expand pendulum lab" aria-haspopup="dialog"
+          title="Expand lab and see measured period" ref={openButton} onClick={expand}>
+          <Expand size={15} aria-hidden="true" />
+        </button>}
+        <button type="button" className="physics-play" onClick={() => act('play')}
+          disabled={dragging || (!settings.release && !playing)}
+          aria-label={playing ? 'Pause pendulum' : 'Play pendulum'} title={playing ? 'Pause' : 'Play'}>
+          {playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
+          <span>{playing ? 'Pause' : 'Play'}</span>
+        </button>
+        <button type="button" className="physics-run" disabled={dragging}
+          onClick={() => act(running ? 'play' : 'example')}>
+          {running ? <Square size={12} aria-hidden="true" /> : <Play size={12} aria-hidden="true" />}
+          {running ? 'Stop example' : 'Run example'}
+        </button>
+        <button type="button" className="glass-icon-button physics-reset" title="Reset pendulum"
+          aria-label="Reset pendulum" onClick={() => act('reset')}>
+          <RotateCcw size={14} aria-hidden="true" />
+        </button>
+      </div>
+      <div className="physics-diagram">
+        <PendulumApparatus ref={apparatus} settings={settings} dragging={dragging} act={act} />
+        <span className="physics-angle font-mono">
+          <span className="sr-only">Current angle </span><span ref={angle} />
+        </span>
+      </div>
+      <PendulumControls settings={settings} act={act} expanded={!expand} measured={measured} />
+      <p className="physics-hint" role="status">
+        {caption(view, window.matchMedia('(prefers-reduced-motion: reduce)').matches)}
+      </p>
+    </div>
   );
 }
 
 export default function PhysicsPreview() {
+  const [expanded, setExpanded] = useState(false);
+  const simulation = usePendulumSimulation(expanded);
+  const dialog = useRef(null);
+  const openButton = useRef(null);
+  const restoreFocus = useRef(false);
+
+  // The compact controls remount after the native dialog closes.
+  useLayoutEffect(() => {
+    if (!expanded && restoreFocus.current) {
+      openButton.current.focus({ preventScroll: true });
+      restoreFocus.current = false;
+    }
+  }, [expanded]);
+
+  function expand() {
+    simulation.act('cancel');
+    dialog.current.showModal();
+    setExpanded(true);
+  }
+
+  function close() {
+    simulation.act('cancel');
+    restoreFocus.current = true;
+    setExpanded(false);
+  }
+
   return (
-    <div className="preview-stage physics-stage">
-      <Pendulum angle={30} />
-      <div className="instrument">
-        <div><Activity aria-hidden="true" /> Pendulum</div>
-        <dl>
-          {readings.map(([label, value, unit]) => (
-            <div key={label}>
-              <dt>{label}{label === 'Period' && <span className="sr-only"> at small angles</span>}</dt>
-              <dd className="font-mono">{value} <span>{unit}</span></dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </div>
+    <>
+      {expanded ? <div className="preview-stage" aria-hidden="true" />
+        : <Experiment simulation={simulation} expand={expand} openButton={openButton} />}
+      <dialog className="physics-lab" ref={dialog} aria-label="Pendulum lab" onClose={close}
+        onClick={event => { if (event.target === dialog.current) dialog.current.close(); }}>
+        <div>
+          <header>
+            <h4>Pendulum lab</h4>
+            <button type="button" className="glass-icon-button" aria-label="Close pendulum lab"
+              onClick={() => dialog.current.close()}><X size={18} aria-hidden="true" /></button>
+          </header>
+          {expanded && <Experiment simulation={simulation} />}
+          <div className="physics-notes">
+            <p>The bob swings without friction. Its angular acceleration is −(g/L) sin θ.
+              The drawing compresses the length scale to fit the stand.</p>
+            <p>The small-angle estimate is 2π√(L/g). Larger swings take longer.
+              The measured period appears after two centre crossings in the same direction.</p>
+          </div>
+        </div>
+      </dialog>
+    </>
   );
 }
